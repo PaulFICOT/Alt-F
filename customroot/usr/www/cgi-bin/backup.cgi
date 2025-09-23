@@ -5,12 +5,23 @@ check_cookie
 write_header "Backup Server Setup"
 
 CONF_BACKUP=/etc/backup.conf
+CONFF=/etc/misc.conf
+
+. $CONFF
+
+if test -n "$BACKUP_LOG"; then
+	backlog_chk="checked"
+fi
+
+if test -z "$MAILTO"; then
+	backlog_dis="disabled"
+fi
 
 if ! test -h /Backup -a -d "$(readlink -f /Backup)"; then
 	cat<<-EOF
 		<h4>No Backup folder found, create it on a filesystem<br>
 		 big enought to hold all yours backups:</h4>
-		<form action="/cgi-bin/backup_proc.cgi" method=post>
+		<form action="/cgi-bin/backup_proc.cgi" method="post">
 	EOF
 	select_part
 	echo "<input type=submit name=CreateDir value=CreateDir>
@@ -47,7 +58,7 @@ cat<<EOF
 				document.getElementById(browse_id).disabled = false
 		}
 		function browse_dir(eid, sdir) {
-			window.open("browse_dir.cgi?id=" + eid + "?browse=" + sdir, "Browse", "scrollbars=yes, width=500, height=500");
+			window.open("browse_dir.cgi?id=" + eid + "&browse=" + sdir, "Browse", "scrollbars=yes, width=500, height=500");
 			return false
 		}
 		function browse_popup(type_id, input_id, host_id) {
@@ -64,15 +75,15 @@ cat<<EOF
 			    start_dir = document.getElementById(input_id).value;
 			    if (start_dir == "")
 			    	start_dir="/mnt";
-				window.open("browse_dir.cgi?id=" + input_id + "?browse=" + start_dir, "Browse", "scrollbars=yes, width=500, height=500");
+				window.open("browse_dir.cgi?id=" + input_id + "&browse=" + start_dir, "Browse", "scrollbars=yes, width=500, height=500");
 				return false;
 			} else if (op == "NFS") {
 				//function browse_nfs_popup(host_id, dir_id) {
-				window.open("browse_nfs.cgi?id1=" + host_id + "?id2=" + input_id, "Browse", "scrollbars=yes, width=500, height=500");
+				window.open("browse_nfs.cgi?id1=" + host_id + "&id2=" + input_id, "Browse", "scrollbars=yes, width=500, height=500");
 				return false;
 			} else if (op == "CIFS") {
 				//function browse_cifs_popup(host_id, dir_id) {
-				window.open("browse_cifs.cgi?id1=" + host_id + "?id2=" + input_id, "Browse", "scrollbars=yes, width=500, height=500");
+				window.open("browse_cifs.cgi?id1=" + host_id + "&id2=" + input_id, "Browse", "scrollbars=yes, width=500, height=500");
 				return false;
 			}
 		}
@@ -199,7 +210,11 @@ for i in $(seq $cnt $((cnt+2))); do
 done
 
 cat<<EOF
-	</table></fieldset>
+	</table>
+	<p><input type=checkbox $backlog_chk $backlog_dis name=backlog value="yes"> E-mail log on completion to <input type=text readonly name=sendto value="$MAILTO">
+	Use "Setup Mail" to change</p>
+	<tr>
+	</fieldset>
 	<input type=hidden name=cnt_know value="$i">
 	<input type=submit name=submit value=Submit>$(back_button)
 	</form></body></html>

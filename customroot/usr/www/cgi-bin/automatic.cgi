@@ -12,11 +12,11 @@ cat<<-EOF
 		    start_dir = document.getElementById(input_id).value;
 		    if (start_dir == "")
 		    	start_dir="/mnt";
-			window.open("browse_dir.cgi?id=" + input_id + "?browse=" + start_dir, "Browse", "scrollbars=yes, width=500, height=500");
+			window.open("browse_dir.cgi?id=" + input_id + "&browse=" + start_dir, "Browse", "scrollbars=yes, width=500, height=500");
 			return false;
 		}
 	</script>
-	<form name=hosts action=automatic_proc.cgi method=post>
+	<form name=hosts action=automatic_proc.cgi method="post">
 	<fieldset><legend>RSS Feeds</legend>
 	<table>
 	<tr><th>Feed URL</th><th>Private Cookie</th></tr>
