@@ -39,7 +39,10 @@ connexion, les formulaires et les avertissements. La traduction couvre le menu
 et une partie des pages d’administration. Les sections CGI complètes suivent
 les tuiles dans des panneaux dépliables. Les alertes générales restent visibles.
 
-Le bouton Aide du tableau de bord ouvre un guide français. Dans les cadres
+Le sélecteur Langue / Language propose Automatique, Français et English.
+Le mode automatique suit la langue principale du navigateur (français ou,
+par défaut, anglais). La préférence est enregistrée dans le navigateur.
+Le bouton Aide du tableau de bord ouvre un guide bilingue. Dans les cadres
 standard du NAS, le menu applique aussi la palette aux pages statiques
 `*_hlp.html`. La documentation anglaise de la page d’état reste consultable
 sous le guide. Une aide statique ouverte directement hors des cadres conserve

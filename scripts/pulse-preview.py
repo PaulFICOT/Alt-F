@@ -82,6 +82,25 @@ document.addEventListener('click',function(e){{
 <table><tr><th>Dev.</th><th>Capacity</th><th>Available</th></tr>
 <tr><td>/dev/md1</td><td>914,3 Gio</td><td><div class="meter-wrap"><div class="meter-value" style="background-color:#6F6;width:1%"><div class="meter-text">914,2 Gio</div></div></div></td></tr></table></fieldset></div>
 <script>
+function testLanguages() {{
+  const select=document.querySelector('.pulse-language select');
+  const original=select.value;
+  const change=value=>{{select.value=value;select.dispatchEvent(new Event('change'));}};
+  const text=selector=>document.querySelector(selector).textContent;
+  let ok=true;
+  for(const [lang,name,help,card] of [['fr','Tableau de bord','Aide','Mémoire utilisée'],['en','Dashboard','Help','Memory used']]) {{
+    change(lang);
+    ok=ok && document.documentElement.lang===lang && text('h2.title').includes(name) &&
+      text('.home-guide-button')===help && text('.home-board').includes(card) &&
+      text('.home-nav').includes(name) && text('.home-guide p').length>40 &&
+      (!document.querySelector('.monitor-tools') || text('.monitor-tools').includes(lang==='fr'?'Supervision':'Monitoring'));
+    if(location.protocol==='file:') ok=ok && localStorage.getItem('altf.language')===lang;
+  }}
+  change('auto');
+  ok=ok && document.documentElement.lang===(/^fr(-|$)/i.test(navigator.language)?'fr':'en');
+  change(original);
+  return ok;
+}}
 // Exercise the same DOM replacements as status.cgi without contacting a server.
 window.addEventListener('load',function(){{
   var section=document.getElementById('systems_st'), initial=section.innerHTML;
@@ -91,7 +110,7 @@ window.addEventListener('load',function(){{
     function visiblePlots() {{
       return Array.from(document.querySelectorAll('.home-plot')).filter(p=>p.parentNode.offsetWidth).length;
     }}
-    var plotsOK=visiblePlots()===0;
+    var plotsOK=testLanguages() && visiblePlots()===0;
     refresh.click();
     plotsOK=plotsOK && visiblePlots()===2;
     refresh.click();
@@ -166,7 +185,7 @@ window.homeDemo=function(range) {
 if(location.hash==='#test') window.addEventListener('load',async function(){
   const buttons=document.querySelectorAll('.monitor-ranges button');
   if(document.querySelector('[data-palette="dark"]')) document.querySelector('.home-switch').click();
-  let ok=buttons.length===5;
+  let ok=buttons.length===5 && testLanguages();
   for(const b of buttons) {
     b.click();
     await Promise.resolve();
