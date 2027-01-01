@@ -353,14 +353,21 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     // The full CGI sections stay available below the summary.
     var refresh = document.querySelector('.home-refresh input');
     if (refresh) refresh.setAttribute('aria-label','Actualisation automatique');
+    if (refresh && !source) {
+      var syncPlots = function () {
+        thermal.parentNode.hidden = memory.parentNode.hidden = !refresh.checked;
+        if (refresh.checked) drawCharts();
+      };
+      refresh.addEventListener('change',syncPlots);
+      syncPlots();
+    }
     function render(target,keys,limit,points) {
       target.textContent = '';
       var samples = points.filter(function (point) {
         return keys.some(function (key) { return Number.isFinite(point[key]); });
       });
       if (samples.length < 2) {
-        el(target,'small',source ? (samples.length ? 'En attente du prochain relevé…' : 'Aucune mesure disponible') :
-          'Activez l’actualisation automatique pour suivre les mesures.');
+        el(target,'small',samples.length ? 'En attente du prochain relevé…' : 'Aucune mesure disponible');
         return;
       }
       var start = points[0].time;
@@ -540,6 +547,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         });
         return;
       }
+      if (thermal.parentNode.hidden) return;
       var maximum = history.reduce(function (m,p) {return Math.max(m,p.system||0,p.disk||0);},60);
       render(thermal,['system','disk'],Math.ceil(maximum/20)*20,history);
       render(memory,['ram'],100,history);

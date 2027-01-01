@@ -67,6 +67,7 @@ document.addEventListener('click',function(e){{
 </script>
 <aside>Aperçu hors ligne · DNS-320LW A2 · Historique simulé · Aucune action sur le NAS</aside>
 <h2 class="title">Alt-F 1.0 Status Page</h2>
+<form>Autorefresh <input type="checkbox" name="arefresh"></form>
 <div id="systems_st"><fieldset><legend>System</legend><table><tr>{cells}</tr>
 <tr><td><strong>Name:</strong> NAS</td><td><strong>Model:</strong> DNS-320L-Ax</td></tr></table></fieldset></div>
 <div id="disks_st"><fieldset><legend>Disks</legend><table>
@@ -86,6 +87,16 @@ window.addEventListener('load',function(){{
   var section=document.getElementById('systems_st'), initial=section.innerHTML;
   if (location.hash==='#test') {{
     var button=document.querySelector('.home-switch');
+    var refresh=document.querySelector('[name=arefresh]');
+    function visiblePlots() {{
+      return Array.from(document.querySelectorAll('.home-plot')).filter(p=>p.parentNode.offsetWidth).length;
+    }}
+    var plotsOK=visiblePlots()===0;
+    refresh.click();
+    plotsOK=plotsOK && visiblePlots()===2;
+    refresh.click();
+    plotsOK=plotsOK && visiblePlots()===0;
+    refresh.click();
     var initialTheme=document.documentElement.dataset.palette;
     button.click();
     var changed=initialTheme!==document.documentElement.dataset.palette;
@@ -111,7 +122,7 @@ window.addEventListener('load',function(){{
       }},index*100);
     }});
     setTimeout(function(){{
-      var passed=section.closest('details').open && document.querySelectorAll('.home-detail').length===4 &&
+      var passed=plotsOK && section.closest('details').open && document.querySelectorAll('.home-detail').length===4 &&
         (innerWidth>850 || document.querySelector('nav').getBoundingClientRect().bottom<=section.getBoundingClientRect().top) && changed && flagsOK && document.querySelectorAll('.home-storage th').length===3 &&
         document.querySelectorAll('.home-row .home-ok').length===4 &&
         document.querySelector('.home-plot linearGradient') &&
