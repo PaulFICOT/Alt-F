@@ -148,10 +148,20 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
  .home-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .home-card{padding:12px}
 }
+/* The native nav frame is 218px wide even on a desktop. */
+@media(max-width:150px){
+ .home-side .home-nav svg{display:none}
+}
+.home-dashboard h5.error{margin:4px 0 8px;text-align:left;font-size:13px}
+.home-dashboard .home-refresh{margin:0;cursor:default}
+@media(min-width:700px){
+ .home-dashboard h2.title{display:inline-block;margin-right:22px}
+ .home-dashboard form.home-refresh{display:inline-flex;vertical-align:middle}
+}
 @media(max-width:600px){
  .home-nav{padding:5px;font-size:13px}
  .home-nav a,.home-nav summary,.home-nav .home-switch{padding:8px 4px}
- .home-top .home-brand,.home-side .home-nav svg{display:none}
+ .home-top .home-brand{display:none}
  .home-dashboard fieldset{padding:9px}
  #systems_st .meter-text{font-size:14px}
 }

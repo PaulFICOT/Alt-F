@@ -386,6 +386,12 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     var title = document.querySelector('h2.title');
     if (title && title.firstChild) title.firstChild.nodeValue =
       title.firstChild.nodeValue.replace(/Alt-F (.+) Status Page/,'Tableau de bord · Alt-F $1 ');
+    var warning = document.querySelector('h5.error a[href="/cgi-bin/settings.cgi"]');
+    if (warning && /When done you must save settings/.test(warning.textContent)) {
+      var help = warning.querySelector('img');
+      warning.textContent = 'Modifications non enregistrées · Voir les paramètres ';
+      if (help) warning.appendChild(help);
+    }
     var check = document.querySelector('input[name=arefresh]');
     if (check && check.previousSibling && check.previousSibling.nodeType === 3)
       check.previousSibling.nodeValue = 'Actualisation automatique ';
