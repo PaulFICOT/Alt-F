@@ -233,7 +233,9 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       var start = history[0].time;
       var span = history[history.length-1].time-start || 1;
       var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 460 170');
+      var width = Math.max(320, Math.round(target.clientWidth));
+      var end = width-10;
+      svg.setAttribute('viewBox','0 0 '+width+' 150');
       target.appendChild(svg);
       function shape(tag,attrs) {
         var node = document.createElementNS(svg.namespaceURI,tag);
@@ -242,8 +244,8 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         return node;
       }
       for (var i=0;i<=4;i++) {
-        var y=12+i*32;
-        shape('path',{d:'M32 '+y+'H456',stroke:'var(--line)'});
+        var y=10+i*27;
+        shape('path',{d:'M32 '+y+'H'+end,stroke:'var(--line)'});
         shape('text',{x:0,y:y+4,fill:'var(--muted)'}).textContent=limit*(4-i)/4;
       }
       // Absolute sample times remain accurate when automatic refresh is paused.
@@ -252,7 +254,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         var time = new Date(start+span*tick/ticks);
         var label = time.toTimeString().slice(0,8);
         if (span < 3000) label += '.'+Math.floor(time.getMilliseconds()/100);
-        shape('text',{x:36+414*tick/ticks,y:162,fill:'var(--muted)',
+        shape('text',{x:36+(end-36)*tick/ticks,y:140,fill:'var(--muted)',
           'text-anchor':tick===0?'start':tick===ticks?'end':'middle'}).textContent=label;
       }
       if (keys[0] === 'ram') {
@@ -265,16 +267,16 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         var path = '', segment = '', firstX, lastX;
         function closeSegment() {
           if (segment && key === 'ram') {
-            shape('path',{d:segment+'L'+lastX+' 140L'+firstX+' 140Z',fill:'url(#home-ram)'});
+            shape('path',{d:segment+'L'+lastX+' 118L'+firstX+' 118Z',fill:'url(#home-ram)'});
           }
           path += segment;
           segment = '';
         }
         history.forEach(function (point) {
           if (!Number.isFinite(point[key])) { closeSegment(); return; }
-          lastX = 36+414*(point.time-start)/span;
+          lastX = 36+(end-36)*(point.time-start)/span;
           if (!segment) firstX = lastX;
-          segment += (segment?'L':'M')+lastX+' '+(140-128*point[key]/limit);
+          segment += (segment?'L':'M')+lastX+' '+(118-108*point[key]/limit);
         });
         closeSegment();
         if (path) shape('path',{d:path,stroke:index?'var(--series)':'var(--chart)','stroke-dasharray':index?'5 4':'none',fill:'none','stroke-width':2});
@@ -347,11 +349,20 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       var now = Date.now();
       history.push({time:now,system:parseFloat(temp),disk:hottest,ram:parseFloat(ram)});
       history = history.filter(function (p) {return now-p.time<=3600000;}).slice(-340);
+      drawCharts();
+    }
+    function drawCharts() {
       var maximum = history.reduce(function (m,p) {return Math.max(m,p.system||0,p.disk||0);},60);
       render(thermal,['system','disk'],Math.ceil(maximum/20)*20);
       render(memory,['ram'],100);
     }
     update(true);
+    if (window.ResizeObserver) {
+      var lastWidth = thermal.clientWidth;
+      new ResizeObserver(function () {
+        if (lastWidth !== thermal.clientWidth) { lastWidth = thermal.clientWidth; drawCharts(); }
+      }).observe(thermal);
+    }
     ['systems_st','disks_st','raid_st','mounted_filesystems_st'].forEach(function (id) {
       var section = document.getElementById(id);
       if (section) new MutationObserver(function () { update(section===system); }).observe(section,{childList:true});

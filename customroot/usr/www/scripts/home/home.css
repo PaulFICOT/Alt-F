@@ -15,7 +15,7 @@
 }
 html,body {height:auto}
 body {
-  margin:0; padding:clamp(12px,2vw,30px); background:var(--bg); color:var(--ink);
+  margin:0; padding:clamp(10px,1.3vw,20px); background:var(--bg); color:var(--ink);
   font:15px/1.5 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums;
 }
 a {color:var(--accent)}
@@ -23,7 +23,7 @@ a {color:var(--accent)}
 .error,.red {color:var(--danger)}
 .warn,.blue {color:var(--info)}
 :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
-h2.title {text-align:left;letter-spacing:-.03em;font-size:clamp(22px,3vw,30px);margin:12px 0 24px}
+h2.title {text-align:left;letter-spacing:-.03em;font-size:clamp(19px,2vw,24px);margin:4px 0 10px}
 .title img {vertical-align:middle}
 fieldset {
   min-width:0; margin:0 0 20px; padding:16px; border:1px solid var(--line);
@@ -39,10 +39,10 @@ input[type=submit],input[type=button],button,summary {cursor:pointer}
 input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent)}
 :disabled {opacity:.6;cursor:default}
 .highcol {background:var(--soft)}
-.home-dashboard fieldset {overflow:auto;padding:18px}
-.home-dashboard legend {float:left;padding:0;font-size:18px;margin-bottom:12px;width:100%}
+.home-dashboard fieldset {overflow:auto;padding:12px;margin-bottom:10px}
+.home-dashboard legend {float:left;padding:0;font-size:16px;margin-bottom:6px;width:100%}
 .home-dashboard table {width:100%;clear:both}
-.home-dashboard td,.home-dashboard th {padding:11px 12px;text-align:left;white-space:nowrap}
+.home-dashboard td,.home-dashboard th {padding:6px 9px;text-align:left;white-space:nowrap}
 .home-dashboard th,.home-dashboard .bgl {color:var(--muted);font-size:13px;font-weight:600}
 .home-dashboard th {background:var(--bg)}
 .home-dashboard tr+tr td {border-top:1px solid var(--line)}
@@ -51,7 +51,7 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 #systems_st tr {display:flex;flex-wrap:wrap;gap:10px}
 #systems_st td {flex:1 1 180px;border:0;padding:5px;white-space:normal}
 #systems_st td:empty {display:none}
-#systems_st tr:first-child {margin-bottom:14px}
+#systems_st tr:first-child {margin:0 0 8px}
 #systems_st tr:first-child td {background:var(--bg);padding:14px;border-radius:11px;flex:1 1 115px}
 #systems_st .bgl {width:auto;text-align:left}
 #systems_st .meter-wrap {margin-top:42px}
@@ -64,44 +64,49 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 
 .home-side{background:var(--card);padding:0}
 .home-nav,.home-board{font:14px/1.45 "Segoe UI",sans-serif}
-.home-nav{display:flex;gap:6px;padding:14px;background:var(--card);box-sizing:border-box}
+.home-nav{display:flex;gap:3px;padding:10px;background:var(--card);box-sizing:border-box}
 .home-side .home-nav{flex-direction:column;min-height:100vh;border-right:1px solid var(--line)}
 .home-nav a,.home-nav summary,.home-nav .home-switch,.home-brand,.home-links a{
  display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;
- padding:11px;border-radius:8px;font-weight:550;overflow-wrap:anywhere;list-style:none
+ padding:7px 9px;border-radius:8px;font-weight:550;overflow-wrap:anywhere;list-style:none
 }
-.home-brand{font-size:24px;letter-spacing:-1px;margin-bottom:16px}
+.home-brand{font-size:21px;letter-spacing:-1px;margin-bottom:8px}
 .home-nav svg,.home-stat svg,.home-links svg{
  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;
  stroke-linecap:round;stroke-linejoin:round;flex:none
 }
-.home-brand svg,.home-card>svg,.home-links svg{padding:8px;background:var(--badge);color:white;border-radius:10px}
+.home-brand svg,.home-card>svg,.home-links svg{padding:6px;background:var(--badge);color:white;border-radius:10px}
 .home-nav summary:after{content:"";margin-left:auto;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
 .home-nav details[open]>summary:after{transform:rotate(135deg)}
-.home-nav details a{font-size:13px;font-weight:400;padding:8px 12px 8px 26px}
+.home-nav details a{font-size:13px;font-weight:400;padding:5px 8px 5px 24px}
 .home-nav a:hover,.home-nav summary:hover,.home-nav a[aria-current],.home-links a:hover{background:var(--soft)}
 .home-side .home-switch{margin-top:auto}
 .home-top .home-nav{align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:6px}
 .home-top .home-brand{margin:0 auto 0 0;font-size:18px}
 .home-top .home-nav>details[open]{order:4;width:100%}
 .home-top .home-compact{display:none}
-.home-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
-.home-card{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.home-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.home-card{padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:11px}
 .home-wide{grid-column:span 2}
-.home-card h3{margin:0 0 10px;font-size:17px}
-.home-stat h3,.home-card small{font-size:13px;color:var(--muted);font-weight:400;margin:8px 0 0}
-.home-stat b{font-size:clamp(18px,2vw,26px);font-weight:650;letter-spacing:-.6px}
-.home-plot{margin-top:12px;font-size:12px}
+.home-card h3{margin:0 0 5px;font-size:16px}
+.home-stat h3,.home-card small{font-size:13px;color:var(--muted);font-weight:400;margin:0}
+.home-stat b{font-size:clamp(18px,1.8vw,23px);font-weight:650;letter-spacing:-.6px}
+.home-plot{margin-top:5px;font-size:12px}
 .home-plot svg{width:100%;display:block}
-.home-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.home-links a{padding:10px 7px;border:1px solid var(--line);font-size:13px}
+.home-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.home-links a{padding:6px 7px;border:1px solid var(--line);font-size:13px}
 @media(prefers-reduced-motion:no-preference){
  .home-nav summary:after{transition:transform .16s ease}
  .home-links a,.home-nav a{transition:background-color .15s}
 }
 .home-links a:active{background:var(--line)}
-.home-stat{position:relative}
-.home-flag{position:absolute;right:12px;top:15px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.home-stat{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px;position:relative}
+.home-stat svg{grid-row:1/3}
+.home-stat b{grid-column:2;line-height:1.3}
+.home-stat h3{line-height:1.3}
+.home-links{margin-top:9px}
+.home-links svg{width:16px;height:16px}
+.home-flag{grid-column:2;position:static;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
 .home-flag:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
 .home-flag[data-level=ok]{color:var(--ok)}
 .home-flag[data-level=warn]{color:#955300}
@@ -112,16 +117,27 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 .home-legend span{display:flex;align-items:center;gap:6px}
 .home-legend span:before{content:"";width:21px;border-top:3px solid var(--chart)}
 .home-legend span+span:before{border-top:3px dashed var(--series)}
-.home-dashboard .home-storage :is(td,th){white-space:normal;padding:7px 5px;overflow-wrap:anywhere}
+.home-dashboard .home-storage :is(td,th){white-space:normal;padding:4px 5px;overflow-wrap:anywhere}
 .home-dashboard .home-storage th{font-size:12px}
 .home-storage td:last-child,.home-storage th:last-child{text-align:right}
 @media(min-width:851px) and (max-width:1020px),(max-width:470px){
  .home-links{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:400px){
- .home-stat .home-flag{position:static;margin-top:4px}
+@media(min-width:1050px){
+ .home-stat{grid-template-columns:auto 1fr auto}
+ .home-stat h3{grid-column:2/4}
+ .home-stat .home-flag{grid-column:3;grid-row:2}
+ .home-stat:nth-child(2) .home-flag{grid-row:1;grid-column:3}
+ .home-stat:nth-child(2) h3{grid-column:2}
+ .home-stat:nth-child(2) b{grid-column:2/4}
 }
-.home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+@media(max-width:520px){
+ .home-stat{grid-template-columns:1fr auto;gap:3px}
+ .home-stat svg{grid-row:1;width:15px;height:15px;padding:4px}
+ .home-stat .home-flag{grid-column:2;grid-row:1;justify-self:end}
+ .home-stat h3,.home-stat b{grid-column:1/3}
+}
+.home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .home-card,fieldset {box-shadow:0 2px 5px #301c0e0d}
 .home-stat h3,.home-card small {font-weight:550}
 .home-nav a[aria-current] {color:var(--accent);box-shadow:inset 4px 0 var(--chart)}

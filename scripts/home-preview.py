@@ -38,7 +38,7 @@ html = f"""<!doctype html><html lang="fr" data-preview><meta charset="utf-8">
 <title>Alt-F Home · Aperçu</title>
 <style>{read(assets/'dull/dull.css')}
 {read(assets/'home/home.css')}
-body.home-side {{background:var(--bg);padding:24px 3vw 24px calc(218px + 3vw)}}
+body.home-side {{background:var(--bg);padding:12px 16px 12px 234px}}
 .home-side .home-nav {{position:fixed;inset:0 auto 0 0;width:218px;overflow:auto}}
 aside {{color:var(--accent);font-weight:600}}
 @media(max-width:850px) {{
