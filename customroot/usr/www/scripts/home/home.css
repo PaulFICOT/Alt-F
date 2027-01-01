@@ -1,8 +1,8 @@
 /* Alt-F Home â€” keep the native warning colours and form semantics. */
 :root {
-  --bg:#f7f8fb; --card:#fff; --ink:#131925; --muted:#50667a;
-  --line:#e4e7ed; --accent:#006e66; --soft:#eef1f6;
-  --danger:#b42339; --info:#225aba;
+  --bg:#e8eef5; --card:#fff; --ink:#0b1528; --muted:#33465e;
+  --line:#afbed0; --accent:#00594f; --soft:#d5e4fa;
+  --danger:#b01832; --info:#164da8;
 }
 :root[data-palette=dark] {
   color-scheme:dark;
@@ -58,7 +58,7 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 #systems_st .meter-value[style*="#FF5"] {background:#e6a221!important}
 #network_st strong {display:inline-block;margin:4px 5px 4px 14px;color:var(--muted)}
 
-:root{--chart:#4358ff}
+:root{--chart:#243eca}
 :root[data-palette=dark]{--chart:#8b9cff}
 .home-side{background:var(--card);padding:0}
 .home-nav,.home-board{font:14px/1.45 "Segoe UI",sans-serif}
@@ -101,6 +101,32 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 .home-links a{padding:10px 7px;border:1px solid var(--line);font-size:13px}
 .home-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;border-top:1px solid var(--line)}
 .home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+:root[data-palette=light] {color-scheme:light}
+:root[data-palette=light] .home-card,
+:root[data-palette=light] fieldset {box-shadow:0 2px 5px #13294a12}
+:root[data-palette=light] .home-stat h3,
+:root[data-palette=light] .home-card small {font-weight:550}
+:root[data-palette=light] .home-nav a[aria-current] {color:#143d88;box-shadow:inset 4px 0 #244fc4}
+:root[data-palette=light] .home-nav a:hover,
+:root[data-palette=light] .home-nav summary:hover,
+:root[data-palette=light] .home-links a:hover {color:#143d88}
+:root[data-palette=light] .home-links a,
+:root[data-palette=light] button,
+:root[data-palette=light] input:not([type=image]),
+:root[data-palette=light] select,
+:root[data-palette=light] textarea {border-color:#697d96}
+:root[data-palette=light] :focus-visible {outline-color:#173eb7}
+:root[data-palette=light] .home-stat:first-child>svg,
+:root[data-palette=light] .home-links a:nth-child(5) svg {background:#ca2541}
+:root[data-palette=light] .home-stat:nth-child(2)>svg,
+:root[data-palette=light] .home-links a:first-child svg {background:#b4490a}
+:root[data-palette=light] .home-stat:nth-child(3)>svg,
+:root[data-palette=light] .home-links a:nth-child(6) svg {background:#007774}
+:root[data-palette=light] .home-stat:nth-child(4)>svg,
+:root[data-palette=light] .home-links a:nth-child(3) svg {background:#1064c9}
+:root[data-palette=light] .home-links a:nth-child(2) svg {background:#057550}
+:root[data-palette=light] .home-links a:nth-child(4) svg {background:#6441bd}
+
 @media(max-width:850px){
  .home-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .home-card{padding:12px}
