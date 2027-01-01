@@ -57,7 +57,23 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     Level:'Niveau', Done:'Progression', ETA:'Temps restant', Label:'Étiquette',
     Available:'Disponible', 'Name:':'Nom :', 'Model:':'Modèle :', 'Uptime:':'Activité :',
     'Speed:':'Débit :', 'Remote Share':'Partage distant', 'Local Folder':'Dossier local',
-    'Automatic FSCK in':'Prochaine vérification', Jobs:'Travaux', Name:'Nom', Folder:'Dossier'
+    'Automatic FSCK in':'Prochaine vérification', Jobs:'Travaux', Name:'Nom', Folder:'Dossier',
+    'Alt-F Login':'Connexion à Alt-F', 'About Alt-F':'À propos d’Alt-F',
+    'Disk Utilities':'Utilitaires de disque', 'Disk Partitioner':'Partitionnement des disques',
+    'Disk Wizard':'Assistant de stockage', 'RAID Creation and Maintenance':'Création et maintenance du RAID',
+    'Host Setup':'Configuration du NAS', 'Time Setup':'Date et heure', 'Mail Setup':'Messagerie',
+    'Users and Groups Setup':'Utilisateurs et groupes', 'New User Setup':'Nouvel utilisateur',
+    'Fixed IP Hosts Setup':'Adresses IP fixes', 'Settings Management':'Gestion des paramètres',
+    'System utilities':'Utilitaires système', 'Firmware Updater':'Mise à jour du firmware',
+    'Temperature, Fan and Buttons Setup':'Température, ventilateur et boutons',
+    'Network Services':'Services réseau', 'System Services':'Services système',
+    'User Services':'Services utilisateur', 'Boot Enabled':'Au démarrage',
+    'Alt-F Package Manager':'Paquets Alt-F', 'Entware Package Manager':'Paquets Entware',
+    'ffp Package Manager':'Paquets ffp', 'Package Feeds':'Dépôts de paquets',
+    'Install Packages into':'Destination des paquets', 'Available Packages':'Paquets disponibles',
+    'Installed/Pre-installed Packages':'Paquets installés ou préinstallés',
+    'Disabled':'Désactivé', 'Feed':'Dépôt', 'Where':'Emplacement', 'Theme':'Thème',
+    'Share':'Partage', 'Dirty':'À vérifier', 'FS':'Format', 'Date:':'Date :'
   };
   function label(key) {
     return Object.prototype.hasOwnProperty.call(fr,key) ? fr[key] : key;
@@ -71,6 +87,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
   }
   function palette(value) {
     root.dataset.palette = value === 'dark' ? 'dark' : 'light';
+    document.dispatchEvent(new Event('homePalette'));
     document.querySelectorAll('.home-switch').forEach(function (b) {
       b.textContent = value === 'dark' ? 'Mode clair' : 'Mode sombre';
       symbol(b,value === 'dark' ? 'sun' : 'moon');
@@ -117,6 +134,8 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       frame.dataset.hasTop = display === 'no' ? 'no' : 'yes';
       top.dispatchEvent(new Event('homeMenu'));
     }
+    // Static help files bypass common.sh. The navigation frame survives page changes.
+    if (side && frame) bindHelp(top.document.getElementById('content'));
     if (display === 'no') return;
     var entries = menu.slice();
     document.addEventListener('DOMContentLoaded',function () {
@@ -177,6 +196,76 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       } else mark(root.hasAttribute('data-preview') ? '/cgi-bin/status.cgi' : location.pathname);
     });
   };
+
+  function statusGuide(container) {
+    var guide = el(container,'section',null,'home-guide');
+    guide.lang = 'fr';
+    el(guide,'h2','Comprendre le tableau de bord');
+    el(guide,'p','Les tuiles résument le dernier relevé. Ouvrez les détails pour retrouver les valeurs complètes. N/D indique une mesure indisponible.');
+    [
+      ['Actualisation et graphiques','Cochez Actualisation automatique pour suivre les mesures. Les courbes apparaissent après deux relevés. Les heures sont celles du navigateur. La page conserve au maximum une heure de données, jusqu’à sa fermeture ou son rechargement. Les relevés sollicitent le processeur et peuvent empêcher la mise en veille des disques.'],
+      ['Système et refroidissement','La température est celle du boîtier. La courbe en pointillés suit le disque le plus chaud. La vitesse du ventilateur est exprimée en tours par minute. Son arrêt peut être normal selon la température. Les seuils se règlent dans Services → Système → sysctrl.'],
+      ['Processeur et mémoire','La charge compte les tâches en attente ou en cours d’exécution. CPU indique le taux d’utilisation du processeur au moment du relevé. La RAM utilisée exclut les caches et les tampons. Le swap correspond à la mémoire sur disque.'],
+      ['Réseau','Le débit indique la vitesse négociée de la liaison. RX et TX représentent les volumes reçus et envoyés. La MTU fixe la taille maximale des paquets sur cette interface.'],
+      ['Disques et SMART','Chaque ligne identifie un disque par sa baie et son nom Linux. Un disque en veille peut ne pas fournir de mesure. En cas d’alerte, consultez Stockage → Utilitaires → Health → Show Status. Une mention bleue peut signaler une anomalie passée.'],
+      ['RAID','Le niveau décrit l’organisation des disques. Un volume dégradé a perdu tout ou partie de sa redondance. Dépliez le détail pour vérifier l’action en cours, la progression et le temps restant avant toute intervention.'],
+      ['Volumes et partages','La tuile affiche l’espace disponible sur md1 ou, à défaut, le premier volume mesuré. RW signifie lecture et écriture, RO lecture seule. La vérification automatique dépend du temps ou du nombre de montages. Les volumes distants sont importés sur le NAS et les volumes partagés sont utilisés par d’autres machines.'],
+      ['Activité et alertes','Les sauvegardes peuvent être en attente ou en cours. Les opérations de maintenance et les files d’impression apparaissent si elles sont actives. Les messages système restent visibles en haut de page. Les journaux sont accessibles dans Système → Utilitaires.']
+    ].forEach(function (item,i) {
+      var part = el(guide,'details');
+      part.open = i === 0;
+      el(part,'summary',item[0]);
+      el(part,'p',item[1]);
+    });
+  }
+
+  function bindHelp(frame) {
+    if (!frame) return;
+    function decorate() {
+      var doc = frame.contentDocument;
+      if (!doc || !doc.body || !/^\/[\w-]+_hlp\.html$/.test(doc.location.pathname)) return;
+      doc.documentElement.dataset.palette = root.dataset.palette;
+      if (doc.body.classList.contains('home-help')) return;
+      var css = doc.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/scripts/home/home.css';
+      doc.head.appendChild(css);
+      doc.body.classList.add('home-help');
+      var back = doc.createElement('a');
+      back.href = '/cgi-bin/status.cgi';
+      back.textContent = '← Tableau de bord';
+      if (doc.location.pathname === '/status_hlp.html') {
+        var original = doc.createElement('details');
+        el(original,'summary','Documentation d’origine en anglais');
+        while (doc.body.firstChild) original.appendChild(doc.body.firstChild);
+        statusGuide(doc.body);
+        doc.body.appendChild(original);
+      }
+      doc.body.insertBefore(back,doc.body.firstChild);
+    }
+    frame.addEventListener('load',decorate);
+    window.addEventListener('pagehide',function () { frame.removeEventListener('load',decorate); });
+    document.addEventListener('homePalette',decorate);
+    decorate();
+  }
+
+  function guideButton(title) {
+    if (!title || !window.HTMLDialogElement) return;
+    var link = title.querySelector('a[href$="status_hlp.html"]');
+    var button = el(title,'button','Aide','home-guide-button');
+    button.type = 'button';
+    var dialog = el(document.body,'dialog',null,'home-help');
+    dialog.setAttribute('aria-label','Aide du tableau de bord');
+    var close = el(dialog,'button','Fermer','home-close');
+    close.type = 'button';
+    close.onclick = function () { dialog.close(); };
+    statusGuide(dialog);
+    if (link) {
+      link.textContent = 'Ouvrir la documentation complète';
+      dialog.appendChild(link);
+    }
+    button.onclick = function () { dialog.showModal(); };
+  }
 
   // Observe Alt-F's own refreshes. No additional polling or disk access.
   function dashboard() {
@@ -342,7 +431,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         var action = text(tr.cells[5]);
         var state = text(tr.cells[4]) || text(tr.cells[3]);
         if (action && action !== 'idle') state = state === 'OK' ? action : state+' · '+action;
-        addRow(text(tr.cells[0]),text(tr.cells[2]),state,tr.querySelector('.red'));
+        addRow(text(tr.cells[0]),text(tr.cells[2]).replace(/^raid(\d+)$/i,'RAID $1'),state,tr.querySelector('.red'));
       });
       if (!summary.children.length) el(el(summary,'tr'),'td','Aucune donnée disponible').colSpan=3;
       if (!sample) return;
@@ -369,8 +458,8 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     });
   }
 
-  function translate(section) {
-    section.querySelectorAll('legend,th,.bgl,strong').forEach(function (node) {
+  function translate(section,selector) {
+    section.querySelectorAll(selector || 'legend,th,.bgl,strong').forEach(function (node) {
       if (node.childElementCount) return;
       var key = node.textContent.trim();
       var text = key === 'Status' ? 'Statut' : label(key);
@@ -380,18 +469,83 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       cell.classList.toggle('home-ok',cell.textContent.trim().toLowerCase() === 'passed');
     });
   }
+  function administration(title) {
+    if (document.body.classList.contains('home-side')) return;
+    document.body.classList.add('home-admin');
+    if (title && title.firstChild && title.firstChild.nodeType === 3) {
+      var source = title.firstChild.nodeValue.trim();
+      var name = label(source);
+      if (name === source && / Setup$/.test(source)) name = 'Configuration · '+source.slice(0,-6);
+      title.firstChild.nodeValue = name+' ';
+    }
+    translate(document,'legend,th');
+    document.querySelectorAll('table').forEach(function (table) {
+      if (!table.rows.length || !table.rows[0].querySelector('th')) return;
+      table.classList.add('home-data');
+      if (!table.closest('form[action$="/services_proc.cgi"]')) return;
+      table.classList.add('home-services');
+      Array.from(table.rows).forEach(function (row) {
+        var cell = row.cells[2];
+        if (!cell || !row.querySelector('input[type=checkbox]')) return;
+        var state = cell.textContent.trim();
+        if (state !== 'Running' && state !== 'Stopped') return;
+        cell.textContent = '';
+        el(cell,'span',state === 'Running'?'En marche':'Arrêté',
+          state === 'Running'?'home-running':'home-stopped');
+      });
+    });
+    if (/\/packages_(ipkg|opkg|ffp)\.cgi$/.test(location.pathname)) {
+      document.querySelectorAll('.home-data').forEach(function (table) {
+        if (table.rows.length < 6 || !Array.from(table.rows[0].cells).some(function (c) {
+          return c.textContent.trim() === 'Version';
+        })) return;
+        var search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = 'Filtrer les paquets…';
+        search.setAttribute('aria-label','Filtrer les paquets');
+        search.addEventListener('keydown',function (e) { if (e.key === 'Enter') e.preventDefault(); });
+        search.addEventListener('input',function () {
+          var term = search.value.toLowerCase().trim();
+          Array.from(table.rows).slice(1).forEach(function (row) {
+            if (row.cells.length < 2) return;
+            row.classList.toggle('home-filtered',!!term && !row.querySelector(':checked') &&
+              row.textContent.toLowerCase().indexOf(term) < 0);
+          });
+        });
+        table.parentNode.insertBefore(search,table);
+      });
+    }
+  }
+  function detail(section) {
+    var titles = {systems_st:'Système et ressources',network_st:'Réseau',
+      disks_st:'Disques et SMART',raid_st:'Volumes RAID',mounted_filesystems_st:'Systèmes de fichiers',
+      mounted_remote_filesystems_st:'Volumes distants',remotely_mounted_filesystems_st:'Partages actifs'};
+    if (!titles[section.id]) return;
+    var panel = document.createElement('details');
+    panel.className = 'home-detail';
+    section.parentNode.insertBefore(panel,section);
+    el(panel,'summary',titles[section.id]);
+    panel.appendChild(section);
+    function sync() {
+      panel.hidden = !section.textContent.trim();
+      if (section.querySelector('.red:not(:empty),.error,.blue:not(:empty)')) panel.open = true;
+    }
+    sync();
+    new MutationObserver(sync).observe(section,{childList:true});
+  }
   document.addEventListener('DOMContentLoaded',function () {
-    if (!document.getElementById('systems_st')) return;
-    document.body.classList.add('home-dashboard');
     var title = document.querySelector('h2.title');
-    if (title && title.firstChild) title.firstChild.nodeValue =
-      title.firstChild.nodeValue.replace(/Alt-F (.+) Status Page/,'Tableau de bord · Alt-F $1 ');
     var warning = document.querySelector('h5.error a[href="/cgi-bin/settings.cgi"]');
     if (warning && /When done you must save settings/.test(warning.textContent)) {
       var help = warning.querySelector('img');
       warning.textContent = 'Modifications non enregistrées · Voir les paramètres ';
       if (help) warning.appendChild(help);
     }
+    if (!document.getElementById('systems_st')) return administration(title);
+    document.body.classList.add('home-dashboard');
+    if (title && title.firstChild) title.firstChild.nodeValue =
+      title.firstChild.nodeValue.replace(/Alt-F (.+) Status Page/,'Tableau de bord · Alt-F $1 ');
+    guideButton(title);
     var check = document.querySelector('input[name=arefresh]');
     if (check && check.previousSibling && check.previousSibling.nodeType === 3)
       check.previousSibling.nodeValue = 'Actualisation automatique ';
@@ -401,6 +555,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     }
     dashboard();
     document.querySelectorAll('div[id$="_st"]').forEach(function (section) {
+      detail(section);
       translate(section);
       new MutationObserver(function () { translate(section); }).observe(section,{childList:true});
     });

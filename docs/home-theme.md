@@ -30,7 +30,19 @@ Conserver une session de secours pendant les premiers essais.
 
 Vérifier sur le matériel les menus latéral et supérieur, les raccourcis, la
 connexion, les formulaires et les avertissements. La traduction couvre le menu
-et une partie du tableau de bord. Les sections CGI complètes suivent les tuiles.
+et une partie des pages d’administration. Les sections CGI complètes suivent
+les tuiles dans des panneaux dépliables. Les alertes générales restent visibles.
+
+Le bouton Aide du tableau de bord ouvre un guide français. Dans les cadres
+standard du NAS, le menu applique aussi la palette aux pages statiques
+`*_hlp.html`. La documentation anglaise de la page d’état reste consultable
+sous le guide. Une aide statique ouverte directement hors des cadres conserve
+son apparence d’origine. Les boîtes de dialogue natives du navigateur restent
+inchangées.
+
+Sur les pages de services, les libellés de statut changent sans modifier les
+valeurs des boutons CGI. Sur les longues listes de paquets, la recherche
+locale filtre les lignes et conserve les sélections cochées à l’écran.
 
 Les graphiques utilisent les actualisations natives de la page d'état.
 L'historique reste en mémoire dans l'onglet pendant une heure au maximum et

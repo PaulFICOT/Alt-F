@@ -87,7 +87,12 @@ window.addEventListener('load',function(){{
     if(document.documentElement.dataset.palette!=='light') button.click();
     if(innerWidth>850) document.querySelectorAll('nav details')[2].open=true;
     var volume=document.getElementById('mounted_filesystems_st'), original=volume.innerHTML;
-    var flagsOK=true;
+    document.querySelector('.home-guide-button').click();
+    var guide=document.querySelector('dialog.home-help');
+    var guideOK=guide.open && guide.querySelectorAll('details').length===8;
+    guide.querySelector('.home-close').click();
+    section.closest('details').open=true;
+    var flagsOK=guideOK && !guide.open;
     ['warn','critical','unknown','ok'].forEach(function(level,index){{
       setTimeout(function(){{
         volume.innerHTML=original.replace('#6F6',['#FF5','#F66','#6F6','#6F6'][index])
@@ -98,7 +103,8 @@ window.addEventListener('load',function(){{
       }},index*100);
     }});
     setTimeout(function(){{
-      var passed=(innerWidth>850 || document.querySelector('nav').getBoundingClientRect().bottom<=section.getBoundingClientRect().top) && changed && flagsOK && document.querySelectorAll('.home-storage th').length===3 &&
+      var passed=section.closest('details').open && document.querySelectorAll('.home-detail').length===4 &&
+        (innerWidth>850 || document.querySelector('nav').getBoundingClientRect().bottom<=section.getBoundingClientRect().top) && changed && flagsOK && document.querySelectorAll('.home-storage th').length===3 &&
         document.querySelectorAll('.home-row .home-ok').length===4 &&
         document.querySelector('.home-plot linearGradient') &&
         document.querySelectorAll('.home-legend span').length===3 && document.querySelectorAll('.home-plot svg').length===2 &&
@@ -110,6 +116,7 @@ window.addEventListener('load',function(){{
       document.title=passed?'HOME-PASS':'HOME-FAIL';
     }},2400);
   }}
+  if(location.hash==='#aide') document.querySelector('.home-guide-button').click();
   var i=0;
   var tick=setInterval(function(){{
     i++;

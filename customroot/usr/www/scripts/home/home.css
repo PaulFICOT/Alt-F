@@ -61,6 +61,46 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 #systems_st .meter-value[style*="#6F6"] {background:var(--chart)!important}
 #systems_st .meter-value[style*="#FF5"] {background:#e6a221!important}
 #network_st strong {display:inline-block;margin:4px 5px 4px 14px;color:var(--muted)}
+.home-detail,.home-help details {
+  margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;
+}
+.home-detail>summary,.home-help summary {
+  padding:10px 14px;font-weight:600;list-style-position:inside;color:var(--ink)
+}
+.home-detail>summary::marker,.home-help summary::marker {color:var(--accent)}
+.home-detail>summary:hover,.home-help summary:hover {background:var(--soft);border-radius:10px}
+.home-detail fieldset {border:0;box-shadow:none;margin:0}
+.home-detail legend {display:none}
+.home-detail[open]>summary {border-bottom:1px solid var(--line)}
+.home-dashboard .home-guide-button {margin-left:8px;font-size:13px;color:var(--accent);padding:4px 10px;vertical-align:middle}
+.home-help {font:15px/1.55 "Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+body.home-help {max-width:880px;margin:auto}
+dialog.home-help {width:min(720px,92vw);max-height:85vh;box-sizing:border-box;padding:20px;border-radius:16px;border:1px solid var(--line)}
+dialog.home-help::backdrop {background:#020814a6}
+.home-close {float:right;margin:0 0 6px 12px}
+.home-help h2 {margin:8px 0;font-size:21px}
+.home-help p,.home-help li {max-width:80ch}
+.home-help details p {margin:0;padding:4px 14px 14px}
+.home-help details>ul {padding-right:16px}
+.home-help pre,.home-admin pre {overflow:auto;max-width:100%}
+.home-help a {display:inline-block;margin:6px 0}
+.home-admin fieldset {padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.home-admin legend {color:var(--ink);font-size:16px}
+.home-admin .home-data {width:100%;font-size:14px}
+.home-data th,.home-data td {text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+.home-data th {font-size:13px;color:var(--muted);background:var(--bg)}
+.home-data tr:hover>td {background-color:var(--soft)}
+.home-admin input[type=search] {margin-bottom:10px;width:min(100%,360px)}
+.home-filtered {display:none!important}
+.home-running,.home-stopped {display:inline-block;white-space:nowrap;font-weight:600;font-size:13px}
+.home-running {color:var(--ok)}
+.home-stopped {color:var(--muted)}
+.home-services input[type=checkbox] {width:18px;height:18px;cursor:pointer}
+.home-services input[type=checkbox]:disabled {cursor:default}
+.home-services input[value=StartNow] {color:var(--ok)}
+.home-services input[value=StopNow] {color:var(--danger)}
+.home-admin input[type=submit]:enabled:hover {border-color:var(--accent)}
+.home-admin .ttip {max-width:min(360px,85vw);padding:8px;border-radius:8px}
 
 .home-side{background:var(--card);padding:0}
 .home-nav,.home-board{font:14px/1.45 "Segoe UI",sans-serif}
