@@ -1,0 +1,107 @@
+"""Build the optional theme and an offline, read-only example in the current directory."""
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import json
+
+www = Path(__file__).resolve().parents[1] / 'customroot/usr/www'
+assets = www / 'scripts'
+cgi = www / 'cgi-bin'
+
+
+def read(path):
+    return path.read_text(encoding='utf-8')
+
+
+with ZipFile('home.zip', 'w', ZIP_DEFLATED) as archive:
+    for name in ['home.thm', 'home/home.css', 'home/home.js']:
+        archive.writestr(name, read(assets / name).encode())
+
+menu = [dict(label='Logout', url='/cgi-bin/logout.cgi'),
+        dict(label='Status', url='/cgi-bin/status.cgi')]
+for name in ['Shortcuts'] + read(cgi / 'Main.men').split():
+    items = []
+    for path in sorted(cgi.glob(name + '*.men')):
+        for line in read(path).splitlines():
+            item, url = line.split('|', 1)
+            items.append(dict(item=item, url=url.strip().replace(r'\"', '"')))
+    menu.append(dict(label=name, smenu=items))
+
+# Snapshot only. Never copy disk identifiers or live URLs from a diagnostic file.
+meters = [('Temperature', '33 °C', 61), ('Fan speed', '3 000 tr/min', 50),
+          ('Load', '—', 0), ('CPU', '—', 0), ('Memory', '22% of 248MB', 22),
+          ('Swap', '0% of 511MB', 0)]
+cells = ''.join(f'<td><div class="bgl">{name}</div><div class="meter-wrap">'
+                f'<div class="meter-value" style="background-color: #6F6; width: {pct}%">'
+                f'<div class="meter-text">{value}</div></div></div></td>'
+                for name, value, pct in meters)
+html = f"""<!doctype html><html lang="fr" data-preview><meta charset="utf-8">
+<title>Alt-F Home · Aperçu</title>
+<style>{read(assets/'dull/dull.css')}
+{read(assets/'home/home.css')}
+body.home-side {{background:var(--bg);padding:24px 3vw 24px calc(218px + 3vw)}}
+.home-nav {{position:fixed;inset:0 auto 0 0;width:218px;overflow:auto}}
+aside {{color:var(--accent);font-weight:600}}
+@media(max-width:850px) {{
+ body.home-side {{padding:14px}}
+ .home-side .home-nav {{position:static;width:auto;min-height:0;border-radius:12px}}
+ .home-side .home-nav:not(:has(details[open])) {{flex-direction:row;flex-wrap:wrap}}
+}}
+</style>
+<script>{read(assets/'dull/dull.js')}</script>
+<script>{read(assets/'home/home.js')}</script>
+<body><script>
+var menu={json.dumps(menu)};
+menuSetup('top','yes');
+document.addEventListener('click',function(e){{
+  var a=e.target.closest('a');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  document.querySelector('aside').textContent='Aperçu hors ligne · '+a.textContent+' — navigation désactivée';
+}},true);
+</script>
+<aside>Aperçu hors ligne · DNS-320LW A2 · Historique simulé · Aucune action sur le NAS</aside>
+<h2 class="title">Alt-F 1.0 Status Page</h2>
+<div id="systems_st"><fieldset><legend>System</legend><table><tr>{cells}</tr>
+<tr><td><strong>Name:</strong> NAS</td><td><strong>Model:</strong> DNS-320L-Ax</td></tr></table></fieldset></div>
+<div id="disks_st"><fieldset><legend>Disks</legend><table>
+<tr><th>Dev.</th><th>Temp</th><th>Health</th></tr>
+<tr><td>sda</td><td id="sda_temp_id">34 °C</td><td id="sda_health_id">PASSED</td></tr>
+<tr><td>sdb</td><td id="sdb_temp_id">34 °C</td><td id="sdb_health_id">PASSED</td></tr></table></fieldset></div>
+<div id="raid_st"><fieldset><legend>RAID</legend><table>
+<tr><th>Dev.</th><th>Capacity</th><th>Level</th><th>State</th><th>Status</th></tr>
+<tr><td>md0</td><td>—</td><td>RAID 1</td><td>active</td><td>OK</td></tr>
+<tr><td>md1</td><td>—</td><td>RAID 1</td><td>clean</td><td>OK</td></tr></table></fieldset></div>
+<div id="mounted_filesystems_st"><fieldset><legend>Mounted Filesystems</legend>
+<table><tr><th>Dev.</th><th>Capacity</th><th>Available</th></tr>
+<tr><td>/dev/md1</td><td>914,3 Gio</td><td><div class="meter-wrap"><div class="meter-text">914,2 Gio</div></div></td></tr></table></fieldset></div>
+<script>
+// Exercise the same DOM replacements as status.cgi without contacting a server.
+window.addEventListener('load',function(){{
+  var section=document.getElementById('systems_st'), initial=section.innerHTML;
+  if (location.hash==='#test') {{
+    var button=document.querySelector('.home-switch');
+    var initialTheme=document.documentElement.dataset.palette;
+    button.click();
+    var changed=initialTheme!==document.documentElement.dataset.palette;
+    if(document.documentElement.dataset.palette!=='light') button.click();
+    document.querySelectorAll('nav details')[2].open=true;
+    setTimeout(function(){{
+      var passed=changed && document.querySelectorAll('.home-plot svg').length===2 &&
+        document.querySelectorAll('.home-links a').length===6 &&
+        document.querySelectorAll('.home-row').length===4 &&
+        document.querySelector('.home-stat b').textContent==='33 °C' &&
+        document.querySelector('nav a[href="raid.cgi"]') &&
+        document.documentElement.scrollWidth<=innerWidth;
+      document.title=passed?'HOME-PASS':'HOME-FAIL';
+    }},2400);
+  }}
+  var i=0;
+  var tick=setInterval(function(){{
+    i++;
+    section.innerHTML=initial.replace('33 °C',(33+Math.round(Math.sin(i/3)*3))+' °C')
+      .replace('22% of',(22+Math.round(Math.cos(i/2)*5))+'% of');
+    if(i===28){{clearInterval(tick);section.innerHTML=initial;}}
+  }},70);
+}});
+</script></body></html>"""
+Path('Alt-F-Home.html').write_text(html, encoding='utf-8')

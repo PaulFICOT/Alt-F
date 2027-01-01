@@ -1,0 +1,114 @@
+/* Alt-F Home â€” keep the native warning colours and form semantics. */
+:root {
+  --bg:#f7f8fb; --card:#fff; --ink:#131925; --muted:#50667a;
+  --line:#e4e7ed; --accent:#006e66; --soft:#eef1f6;
+  --danger:#b42339; --info:#225aba;
+}
+:root[data-palette=dark] {
+  color-scheme:dark;
+  --bg:#11141b; --card:#1c202a; --ink:#ecf4fb; --muted:#b3c5d6;
+  --line:#303744; --accent:#65e4c4; --soft:#272e3d;
+  --danger:#ff95a4; --info:#96bfff;
+}
+html,body {height:auto}
+body {
+  margin:0; padding:clamp(12px,2vw,30px); background:var(--bg); color:var(--ink);
+  font:15px/1.5 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums;
+}
+a,.green {color:var(--accent)}
+.error,.red {color:var(--danger)}
+.warn,.blue {color:var(--info)}
+:focus-visible {outline:3px solid #369afa;outline-offset:2px}
+h2.title {text-align:left;letter-spacing:-.03em;font-size:clamp(22px,3vw,30px);margin:12px 0 24px}
+.title img {vertical-align:middle}
+fieldset {
+  min-width:0; margin:0 0 20px; padding:16px; border:1px solid var(--line);
+  border-radius:15px;background:var(--card);box-shadow:0 3px 8px #12294205;
+}
+legend {font-style:normal;padding:0 8px}
+input,select,textarea,button {font:inherit;accent-color:var(--accent)}
+input:not([type=checkbox]):not([type=radio]):not([type=image]),select,textarea,button {
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-radius:7px;padding:6px 10px;max-width:100%;box-sizing:border-box;
+}
+input[type=submit],input[type=button],button,summary {cursor:pointer}
+input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent)}
+:disabled {opacity:.6;cursor:default}
+.highcol {background:var(--soft)}
+.home-dashboard fieldset {overflow:auto;padding:18px}
+.home-dashboard legend {float:left;padding:0;font-size:18px;margin-bottom:12px;width:100%}
+.home-dashboard table {width:100%;clear:both}
+.home-dashboard td,.home-dashboard th {padding:11px 12px;text-align:left;white-space:nowrap}
+.home-dashboard th,.home-dashboard .bgl {color:var(--muted);font-size:13px;font-weight:600}
+.home-dashboard th {background:var(--bg)}
+.home-dashboard tr+tr td {border-top:1px solid var(--line)}
+.home-ok {color:var(--accent);font-weight:bold}
+#systems_st :is(table,tbody) {display:block}
+#systems_st tr {display:flex;flex-wrap:wrap;gap:10px}
+#systems_st td {flex:1 1 180px;border:0;padding:5px;white-space:normal}
+#systems_st td:empty {display:none}
+#systems_st tr:first-child {margin-bottom:14px}
+#systems_st tr:first-child td {background:var(--bg);padding:14px;border-radius:11px;flex:1 1 115px}
+#systems_st .bgl {width:auto;text-align:left}
+#systems_st .meter-wrap {margin-top:42px}
+#systems_st .meter-wrap,#systems_st .meter-value {height:6px;border-radius:6px}
+#systems_st .meter-wrap {background:var(--line)}
+#systems_st .meter-text {top:-37px;text-align:left;color:var(--ink)!important;font-size:17px;font-weight:650;white-space:nowrap}
+#systems_st .meter-value[style*="#6F6"] {background:#19b598!important}
+#systems_st .meter-value[style*="#FF5"] {background:#e6a221!important}
+#network_st strong {display:inline-block;margin:4px 5px 4px 14px;color:var(--muted)}
+
+:root{--chart:#4358ff}
+:root[data-palette=dark]{--chart:#8b9cff}
+.home-side{background:var(--card);padding:0}
+.home-nav,.home-board{font:14px/1.45 "Segoe UI",sans-serif}
+.home-nav{display:flex;gap:6px;padding:14px;background:var(--card);box-sizing:border-box}
+.home-side .home-nav{flex-direction:column;min-height:100vh;border-right:1px solid var(--line)}
+.home-nav a,.home-nav summary,.home-nav .home-switch,.home-brand,.home-links a{
+ display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;
+ padding:11px;border-radius:8px;font-weight:550;overflow-wrap:anywhere;list-style:none
+}
+.home-brand{font-size:24px;letter-spacing:-1px;margin-bottom:16px}
+.home-nav svg,.home-stat svg,.home-links svg{
+ width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;
+ stroke-linecap:round;stroke-linejoin:round;flex:none
+}
+.home-brand svg,.home-card>svg,.home-links svg{padding:8px;background:#475cff;color:white;border-radius:10px}
+.home-nav summary:after{content:"+";margin-left:auto}
+.home-nav details[open]>summary:after{content:"−"}
+.home-nav details a{font-size:13px;font-weight:400;padding:8px 12px 8px 26px}
+.home-nav a:hover,.home-nav summary:hover,.home-nav a[aria-current],.home-links a:hover{background:var(--soft)}
+.home-side .home-switch{margin-top:auto}
+.home-top .home-nav{align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:6px}
+.home-top .home-brand{margin:0 auto 0 0;font-size:18px}
+.home-top .home-nav>details[open]{order:4;width:100%}
+.home-top .home-compact{display:none}
+.home-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
+.home-card{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.home-wide{grid-column:span 2}
+.home-card h3{margin:0 0 10px;font-size:17px}
+.home-stat h3,.home-card small{font-size:13px;color:var(--muted);font-weight:400;margin:8px 0 0}
+.home-stat b{font-size:clamp(18px,2vw,26px);font-weight:650;letter-spacing:-.6px}
+.home-stat:first-child>svg,.home-links a:nth-child(5) svg{background:#ff5266}
+.home-stat:nth-child(2)>svg,.home-links a:first-child svg{background:#ff824b}
+.home-stat:nth-child(3)>svg,.home-links a:nth-child(6) svg{background:#08b7af}
+.home-stat:nth-child(4)>svg,.home-links a:nth-child(3) svg{background:#218bff}
+.home-links a:nth-child(2) svg{background:#16ad82}
+.home-links a:nth-child(4) svg{background:#7960ea}
+.home-plot{margin-top:12px;font-size:12px}
+.home-plot svg{width:100%;display:block}
+.home-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.home-links a{padding:10px 7px;border:1px solid var(--line);font-size:13px}
+.home-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;border-top:1px solid var(--line)}
+.home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+@media(max-width:850px){
+ .home-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .home-card{padding:12px}
+}
+@media(max-width:600px){
+ .home-nav{padding:5px;font-size:13px}
+ .home-nav a,.home-nav summary,.home-nav .home-switch{padding:8px 4px}
+ .home-top .home-brand,.home-side .home-nav svg{display:none}
+ .home-dashboard fieldset{padding:9px}
+ #systems_st .meter-text{font-size:14px}
+}
