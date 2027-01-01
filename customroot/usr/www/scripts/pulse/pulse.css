@@ -1,4 +1,4 @@
-/* Alt-F Home â€” keep the native warning colours and form semantics. */
+/* Alt-F Pulse â€” keep the native warning colours and form semantics. */
 :root {
   color-scheme:light;
   --bg:#f8f5f1; --card:#fff; --ink:#201a16; --muted:#534538;

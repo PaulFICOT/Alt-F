@@ -1,6 +1,6 @@
 # Supervision sur sept jours
 
-Sur la page État du thème Home, choisir 15 min, 1 h, 6 h, 24 h ou 7 jours.
+Sur la page État du thème Pulse, choisir 15 min, 1 h, 6 h, 24 h ou 7 jours.
 Le survol affiche les mesures au même instant sur les six graphiques.
 L’heure affichée est celle du navigateur. Les vues longues présentent des
 moyennes qui peuvent atténuer les pics. Les cartes de synthèse et les détails
@@ -9,7 +9,7 @@ suivent toujours l’actualisation native de la page.
 ## Installation
 
 Reconstruire le firmware avec le paquet alt-f-utils et le répertoire customroot
-de cette branche. Le thème seul (home.zip) conserve les deux courbes de
+de cette branche. Le thème seul (pulse.zip) conserve les deux courbes de
 session sur Alt-F 1.0. Le CGI, common.sh et status.cgi doivent être mis à jour
 ensemble. Après démarrage, vérifier en tant que root avec
 `/etc/init.d/S79monitor status` puis `/usr/sbin/altf-monitor --json 900`.
@@ -38,7 +38,7 @@ Depuis la racine du dépôt sous Linux, dans un répertoire de travail de confia
 gcc -std=gnu99 -D_GNU_SOURCE -Wall -Wextra -Werror -Os scripts/test-monitor.c -o test-monitor
 python3 scripts/test-monitor.py ./test-monitor
 bash scripts/test-monitor-cgi.sh
-python3 scripts/home-preview.py
+python3 scripts/pulse-preview.py
 ```
 
 Ouvrir Alt-F-Supervision.html pour explorer les données simulées.

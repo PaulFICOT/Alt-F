@@ -1,5 +1,5 @@
 #!/bin/sh
-DESC="Alt-F Home monitoring (7 days in RAM)"
+DESC="Alt-F Pulse monitoring (7 days in RAM)"
 TYPE=sys
 NAME=altf-monitor
 RC_START_BG=yes

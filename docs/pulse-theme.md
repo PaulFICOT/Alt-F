@@ -1,19 +1,25 @@
-# Alt-F Home — thème E
+# Alt-F Pulse — thème E
 
-Le thème facultatif `home.thm` réutilise `dull.thm` pour les infobulles et les
-raccourcis. Le thème par défaut et les scripts CGI restent inchangés.
+Pulse est le thème par défaut de cette branche. Le lien default.thm pointe
+vers pulse.thm qui réutilise dull.thm. Pour restaurer le thème classique,
+sélectionner dull dans System → Utilities → Theme.
+
+Les sources du thème sont maintenues dans Alt-F-Pulse. Pour mettre à jour
+la copie embarquée depuis deux dépôts voisins, lancer depuis Alt-F
+`python3 ../Alt-F-Pulse/build.py --sync .` puis vérifier les modifications
+avec `git diff`. La compilation du firmware reste autonome.
 
 ## Préparation
 
 Depuis la racine du dépôt, avec Python 3 et Node.js pour la vérification JS :
 
 ```sh
-node --check customroot/usr/www/scripts/home/home.js
-python3 scripts/home-preview.py
-python3 -m zipfile -t home.zip
+node --check customroot/usr/www/scripts/pulse/pulse.js
+python3 scripts/pulse-preview.py
+python3 -m zipfile -t pulse.zip
 ```
 
-Le script remplace `Alt-F-Home.html` et `home.zip` dans le répertoire courant.
+Le script remplace `Alt-F-Pulse.html` et `pulse.zip` dans le répertoire courant.
 L'aperçu autonome simule les mesures et neutralise les liens. Le fragment
 `#test` lance les contrôles du menu, des palettes, des tuiles, des courbes et
 du débordement horizontal. Après trois secondes, vérifier le titre de la page
@@ -24,7 +30,7 @@ du débordement horizontal. Après trois secondes, vérifier le titre de la page
 L'archive contient uniquement le descripteur du thème et ses deux ressources.
 L'importateur du dépôt exige une couche Alt-F active sur disque. Vérifier la
 présence de cette fonction et du thème classique sur la version installée avant
-tout essai. Dans System → Utilities → Theme, importer le ZIP puis choisir home.
+tout essai. Dans System → Utilities → Theme, importer le ZIP puis choisir pulse si le thème est absent du firmware.
 Revenir à dull dans le même sélecteur pour restaurer l'apparence classique.
 Conserver une session de secours pendant les premiers essais.
 
@@ -46,7 +52,7 @@ locale filtre les lignes et conserve les sélections cochées à l’écran.
 
 Avec le collecteur installé, voir [Supervision sur sept jours](monitor.md).
 Sans collecteur, les deux graphiques utilisent les actualisations natives de la page d'état.
-L'historique reste en mémoire dans l'onglet pendant une heure au maximum et
+Dans ce cas, l'historique reste en mémoire dans l'onglet pendant une heure au maximum et
 disparaît au changement de page. Le volume affiché est md1 si présent, sinon
 le premier volume monté doté d'une jauge. La préférence clair/sombre est
 enregistrée dans le navigateur.

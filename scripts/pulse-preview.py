@@ -12,8 +12,8 @@ def read(path):
     return path.read_text(encoding='utf-8')
 
 
-with ZipFile('home.zip', 'w', ZIP_DEFLATED) as archive:
-    for name in ['home.thm', 'home/home.css', 'home/home.js']:
+with ZipFile('pulse.zip', 'w', ZIP_DEFLATED) as archive:
+    for name in ['pulse.thm', 'pulse/pulse.css', 'pulse/pulse.js']:
         archive.writestr(name, read(assets / name).encode())
 
 menu = [dict(label='Logout', url='/cgi-bin/logout.cgi'),
@@ -35,9 +35,9 @@ cells = ''.join(f'<td><div class="bgl">{name}</div><div class="meter-wrap">'
                 f'<div class="meter-text">{value}</div></div></div></td>'
                 for name, value, pct in meters)
 html = f"""<!doctype html><html lang="fr" data-preview><meta charset="utf-8">
-<title>Alt-F Home · Aperçu</title>
+<title>Alt-F Pulse · Aperçu</title>
 <style>{read(assets/'dull/dull.css')}
-{read(assets/'home/home.css')}
+{read(assets/'pulse/pulse.css')}
 body.home-side {{background:var(--bg);padding:12px 16px 12px 234px}}
 .home-side .home-nav {{position:fixed;inset:0 auto 0 0;width:218px;overflow:auto}}
 aside {{color:var(--accent);font-weight:600}}
@@ -48,7 +48,7 @@ aside {{color:var(--accent);font-weight:600}}
 }}
 </style>
 <script>{read(assets/'dull/dull.js')}</script>
-<script>{read(assets/'home/home.js')}</script>
+<script>{read(assets/'pulse/pulse.js')}</script>
 <body><script>
 var menu={json.dumps(menu)};
 if (matchMedia('(max-width:850px)').matches) document.documentElement.removeAttribute('data-preview');
@@ -145,7 +145,7 @@ window.addEventListener('load',function(){{
   }},70);
 }});
 </script></body></html>"""
-Path('Alt-F-Home.html').write_text(html, encoding='utf-8')
+Path('Alt-F-Pulse.html').write_text(html, encoding='utf-8')
 
 # This fixture is never included in the ZIP or on the NAS.
 fixture = """
