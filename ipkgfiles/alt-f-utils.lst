@@ -1,4 +1,7 @@
 ./etc/init.d/S21sysctrl
+./etc/init.d/S79monitor
+./usr/sbin/altf-monitor
+./usr/www/cgi-bin/monitor.cgi
 ./usr/sbin/sysctrl
 ./usr/sbin/dns320l-daemon
 ./usr/sbin/dns323-fw

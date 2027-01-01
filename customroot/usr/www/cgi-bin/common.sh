@@ -625,15 +625,19 @@ check_cookie() {
         if test -n "$ALTFID"; then
 			if test $(expr $(date +%s) - $(date +%s -r /tmp/cookie) ) -lt 1800; then
 				if test "$(cat /tmp/cookie)" = "${ALTFID}"; then
-					touch /tmp/cookie
+					# Background monitor reads must not extend the login session.
+					if test "$1" != passive; then touch /tmp/cookie; fi
 					return
 				else
+					if test "$1" = passive; then return 1; fi
 					logger -t httpd "Unautorized access from $REMOTE_ADDR with cookie \"${ALTFID}\""
 				fi
 			fi
 		fi
+		if test "$1" = passive; then return 1; fi
 		rm /tmp/cookie
 	fi
+	if test "$1" = passive; then return 1; fi
 	html_header
 	cat<<-EOF
 		<script type="text/javascript">

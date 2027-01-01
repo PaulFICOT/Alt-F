@@ -44,7 +44,8 @@ Sur les pages de services, les libellés de statut changent sans modifier les
 valeurs des boutons CGI. Sur les longues listes de paquets, la recherche
 locale filtre les lignes et conserve les sélections cochées à l’écran.
 
-Les graphiques utilisent les actualisations natives de la page d'état.
+Avec le collecteur installé, voir [Supervision sur sept jours](monitor.md).
+Sans collecteur, les deux graphiques utilisent les actualisations natives de la page d'état.
 L'historique reste en mémoire dans l'onglet pendant une heure au maximum et
 disparaît au changement de page. Le volume affiché est md1 si présent, sinon
 le premier volume monté doté d'une jauge. La préférence clair/sombre est

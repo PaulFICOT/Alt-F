@@ -1,0 +1,14 @@
+#!/bin/sh
+DESC="Alt-F Home monitoring (7 days in RAM)"
+TYPE=sys
+NAME=altf-monitor
+RC_START_BG=yes
+. /etc/init.d/common
+
+case "$1" in
+    start) start "$NAME" ;;
+    stop) stop "$NAME" ;;
+    status) status "$NAME" ;;
+    restart) stop "$NAME"; sleep 1; start "$NAME" ;;
+    *) usage "$0" "start|stop|status|restart" ;;
+esac

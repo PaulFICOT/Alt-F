@@ -208,7 +208,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     el(guide,'h2','Comprendre le tableau de bord');
     el(guide,'p','Les tuiles résument le dernier relevé. Ouvrez les détails pour retrouver les valeurs complètes. N/D indique une mesure indisponible.');
     [
-      ['Actualisation et graphiques','Cochez Actualisation automatique pour suivre les mesures. Les courbes apparaissent après deux relevés. Les heures sont celles du navigateur. La page conserve au maximum une heure de données, jusqu’à sa fermeture ou son rechargement. Les relevés sollicitent le processeur et peuvent empêcher la mise en veille des disques.'],
+      ['Actualisation et graphiques','Avec le service monitor, le NAS conserve sept jours de relevés en mémoire, perdus au redémarrage. Les courbes se mettent à jour toutes les 30 secondes et utilisent l’heure du navigateur. Les périodes longues sont résumées par des moyennes. Sur un ancien firmware, cochez Actualisation automatique pour les deux courbes de session. Cette case actualise également les détails du NAS. Les relevés sollicitent le processeur et peuvent empêcher la mise en veille des disques.'],
       ['Système et refroidissement','La température est celle du boîtier. La courbe en pointillés suit le disque le plus chaud. La vitesse du ventilateur est exprimée en tours par minute. Son arrêt peut être normal selon la température. Les seuils se règlent dans Services → Système → sysctrl.'],
       ['Processeur et mémoire','La charge compte les tâches en attente ou en cours d’exécution. CPU indique le taux d’utilisation du processeur au moment du relevé. La RAM utilisée exclut les caches et les tampons. Le swap correspond à la mémoire sur disque.'],
       ['Réseau','Le débit indique la vitesse négociée de la liaison. RX et TX représentent les volumes reçus et envoyés. La MTU fixe la taille maximale des paquets sur cette interface.'],
@@ -272,7 +272,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     button.onclick = function () { dialog.showModal(); };
   }
 
-  // Observe Alt-F's own refreshes. No additional polling or disk access.
+  // Older firmware retains the session-only charts without polling a missing CGI.
   function dashboard() {
     var system = document.getElementById('systems_st');
     var board = document.createElement('div');
@@ -290,14 +290,50 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       el(box,'span','—','home-flag');
       return number;
     });
+    var source = document.getElementById('home-monitor');
+    var charts = [], range = 3600, rows = [], stride = 30;
+    var metrics, ranges, note;
+    if (source) {
+      var toolbar = el(board,'section',null,'monitor-tools');
+      el(toolbar,'h3','Supervision');
+      ranges = el(toolbar,'div',null,'monitor-ranges');
+      [[900,'15 min'],[3600,'1 h'],[21600,'6 h'],[86400,'24 h'],[604800,'7 j']].forEach(function (item) {
+        var b = el(ranges,'button',item[1]);
+        b.type = 'button';
+        b.dataset.seconds = item[0];
+        b.onclick = function () { range = item[0]; fetchHistory(); };
+      });
+      note = el(toolbar,'small','Lecture des mesures…');
+      metrics = el(board,'div',null,'monitor-grid');
+    }
     function plot(title,caption) {
       var box = card(title,'home-wide');
       var legend = el(box,'small',null,'home-legend');
       caption.forEach(function (name) { el(legend,'span',name); });
       return el(box,'div',null,'home-plot');
     }
-    var thermal = plot('Températures',['Système (°C)','Disque le plus chaud (°C)']);
-    var memory = plot('Utilisation mémoire',['RAM utilisée (%)']);
+    var thermal, memory;
+    if (!source) {
+      thermal = plot('Températures',['Système (°C)','Disque le plus chaud (°C)']);
+      memory = plot('Utilisation mémoire',['RAM utilisée (%)']);
+    } else {
+      [
+        ['Processeur','cpu',['cpu'],['Utilisation'],'%',100],
+        ['Mémoire','mem',['ram'],['RAM utilisée'],'%',100],
+        ['Températures','temp',['system','sda','sdb'],['Boîtier','sda','sdb'],'°C',60],
+        ['Ventilateur','fan',['rpm'],['Rotation'],'tr/min',4000],
+        ['Trafic réseau','net',['rx','tx'],['Réception','Envoi'],'Mio/s',0],
+        ['Activité disque','disk',['rd','wr'],['Lecture','Écriture'],'Mio/s',0]
+      ].forEach(function (spec) {
+        var tile = el(metrics,'section',null,'home-card');
+        var name = el(tile,'h3',spec[0]);
+        symbol(name,spec[1]);
+        var value = el(name,'b','—');
+        var legend = el(tile,'small',null,'home-legend');
+        spec[3].forEach(function (v) { el(legend,'span',v); });
+        charts.push({spec:spec, value:value, target:el(tile,'div',null,'home-plot')});
+      });
+    }
     var storage = card('Disques et RAID','home-wide');
     var table = el(storage,'table',null,'home-storage');
     var head = el(el(table,'thead'),'tr');
@@ -317,17 +353,20 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     // The full CGI sections stay available below the summary.
     var refresh = document.querySelector('.home-refresh input');
     if (refresh) refresh.setAttribute('aria-label','Actualisation automatique');
-    function render(target,keys,limit) {
+    function render(target,keys,limit,points) {
       target.textContent = '';
-      var samples = history.filter(function (point) { return Number.isFinite(point[keys[0]]); });
+      var samples = points.filter(function (point) {
+        return keys.some(function (key) { return Number.isFinite(point[key]); });
+      });
       if (samples.length < 2) {
-        el(target,'small','Activez l’actualisation automatique pour suivre les mesures.');
+        el(target,'small',source ? (samples.length ? 'En attente du prochain relevé…' : 'Aucune mesure disponible') :
+          'Activez l’actualisation automatique pour suivre les mesures.');
         return;
       }
-      var start = history[0].time;
-      var span = history[history.length-1].time-start || 1;
+      var start = points[0].time;
+      var span = points[points.length-1].time-start || 1;
       var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-      var width = Math.max(320, Math.round(target.clientWidth));
+      var width = Math.max(306, Math.round(target.clientWidth));
       var end = width-10;
       svg.setAttribute('viewBox','0 0 '+width+' 150');
       target.appendChild(svg);
@@ -340,19 +379,22 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       for (var i=0;i<=4;i++) {
         var y=10+i*27;
         shape('path',{d:'M32 '+y+'H'+end,stroke:'var(--line)'});
-        shape('text',{x:0,y:y+4,fill:'var(--muted)'}).textContent=limit*(4-i)/4;
+        shape('text',{x:0,y:y+4,fill:'var(--muted)'}).textContent=Number((limit*(4-i)/4).toFixed(2));
       }
       // Absolute sample times remain accurate when automatic refresh is paused.
-      var ticks = span < 3000 ? 2 : 3;
+      var ticks = span < 3000 || (span >= 86400000 && width<420) ? 2 : 3;
       for (var tick=0;tick<=ticks;tick++) {
         var time = new Date(start+span*tick/ticks);
         var label = time.toTimeString().slice(0,8);
+        if (span >= 86400000 || (source && range >= 86400)) label = time.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+label.slice(0,5);
+        else if (span >= 3600000) label = label.slice(0,5);
         if (span < 3000) label += '.'+Math.floor(time.getMilliseconds()/100);
         shape('text',{x:36+(end-36)*tick/ticks,y:140,fill:'var(--muted)',
           'text-anchor':tick===0?'start':tick===ticks?'end':'middle'}).textContent=label;
       }
-      if (keys[0] === 'ram') {
-        var gradient = shape('linearGradient',{id:'home-ram',x1:0,x2:0,y1:0,y2:1});
+      var fillId = 'home-area-'+keys[0];
+      {
+        var gradient = shape('linearGradient',{id:fillId,x1:0,x2:0,y1:0,y2:1});
         [0,1].forEach(function (i) {
           gradient.appendChild(shape('stop',{offset:i,'stop-color':'var(--chart)','stop-opacity':i?0.03:0.32}));
         });
@@ -360,23 +402,61 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       keys.forEach(function (key,index) {
         var path = '', segment = '', firstX, lastX;
         function closeSegment() {
-          if (segment && key === 'ram') {
-            shape('path',{d:segment+'L'+lastX+' 118L'+firstX+' 118Z',fill:'url(#home-ram)'});
+          if (segment && index === 0) {
+            shape('path',{d:segment+'L'+lastX+' 118L'+firstX+' 118Z',fill:'url(#'+fillId+')'});
           }
           path += segment;
           segment = '';
         }
-        history.forEach(function (point) {
+        points.forEach(function (point,i) {
+          if (source && i && point.time-points[i-1].time>stride*1500) closeSegment();
           if (!Number.isFinite(point[key])) { closeSegment(); return; }
           lastX = 36+(end-36)*(point.time-start)/span;
           if (!segment) firstX = lastX;
           segment += (segment?'L':'M')+lastX+' '+(118-108*point[key]/limit);
         });
         closeSegment();
-        if (path) shape('path',{d:path,stroke:index?'var(--series)':'var(--chart)','stroke-dasharray':index?'5 4':'none',fill:'none','stroke-width':2});
+        if (path) shape('path',{d:path,stroke:['var(--chart)','var(--series)','var(--third)'][index],'stroke-dasharray':['none','5 4','2 3'][index],fill:'none','stroke-width':2});
       });
 
     }
+    // One time cursor for every chart. No extra requests on pointer movement.
+    function clearCursor() {
+      metrics.querySelectorAll('.monitor-cursor,output').forEach(function (node) { node.remove(); });
+    }
+    if (source) charts.forEach(function (chart) {
+      chart.target.addEventListener('pointerleave',clearCursor);
+      chart.target.addEventListener('pointermove',function (event) {
+        var svg = chart.target.querySelector('svg');
+        if (!svg || rows.length < 2) return;
+        var rect = svg.getBoundingClientRect();
+        var w = svg.viewBox.baseVal.width;
+        var fraction = ((event.clientX-rect.left)*w/rect.width-36)/(w-46);
+        var start = rows[0].time, span = rows[rows.length-1].time-start;
+        var time = start+fraction*span;
+        var nearest = rows.reduce(function (a,b) {
+          return Math.abs(a.time-time)<Math.abs(b.time-time)?a:b;
+        });
+        clearCursor();
+        if (Math.abs(nearest.time-time)>stride*1000) return;
+        charts.forEach(function (item) {
+          var plot = item.target.querySelector('svg');
+          if (!plot) return;
+          var x = 36+(plot.viewBox.baseVal.width-46)*(nearest.time-start)/span;
+          var line = document.createElementNS(plot.namespaceURI,'path');
+          line.setAttribute('class','monitor-cursor');
+          line.setAttribute('d','M'+x+' 10V118');
+          line.setAttribute('stroke','var(--muted)');
+          plot.appendChild(line);
+        });
+        var values = chart.spec[2].map(function (key,i) {
+          var v = nearest[key];
+          return chart.spec[3][i]+' · '+(v===null?'—':v.toLocaleString('fr-FR')+' '+chart.spec[4]);
+        });
+        var tip = el(chart.target,'output',new Date(nearest.time).toLocaleString('fr-FR')+'\n'+values.join('\n'));
+        tip.style[fraction>0.5?'left':'right']='0';
+      });
+    });
     function text(node) { return node ? node.textContent.trim() : ''; }
     // Read native Alt-F meter colours, not the theme's display colours.
     function flag(index,node) {
@@ -439,23 +519,85 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         addRow(text(tr.cells[0]),text(tr.cells[2]).replace(/^raid(\d+)$/i,'RAID $1'),state,tr.querySelector('.red'));
       });
       if (!summary.children.length) el(el(summary,'tr'),'td','Aucune donnée disponible').colSpan=3;
-      if (!sample) return;
+      if (!sample || source) return;
       var now = Date.now();
       history.push({time:now,system:parseFloat(temp),disk:hottest,ram:parseFloat(ram)});
       history = history.filter(function (p) {return now-p.time<=3600000;}).slice(-340);
       drawCharts();
     }
     function drawCharts() {
+      if (source) {
+        charts.forEach(function (chart) {
+          var spec = chart.spec, keys = spec[2], max = spec[5];
+          rows.forEach(function (r) {
+            keys.forEach(function (k) { if (Number.isFinite(r[k])) max = Math.max(max,r[k]); });
+          });
+          var last = rows.length ? rows[rows.length-1][keys[0]] : null;
+          chart.value.textContent = Number.isFinite(last) ?
+            last.toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+spec[4] : '—';
+          var limit = max<=1 ? 1 : Math.ceil(max/4)*4;
+          render(chart.target,keys,limit,rows);
+        });
+        return;
+      }
       var maximum = history.reduce(function (m,p) {return Math.max(m,p.system||0,p.disk||0);},60);
-      render(thermal,['system','disk'],Math.ceil(maximum/20)*20);
-      render(memory,['ram'],100);
+      render(thermal,['system','disk'],Math.ceil(maximum/20)*20,history);
+      render(memory,['ram'],100,history);
+    }
+    var serial=0, timer;
+    function fetchHistory() {
+      var id = ++serial;
+      clearTimeout(timer);
+      Array.from(ranges.children).forEach(function (b) {
+        b.setAttribute('aria-pressed',String(Number(b.dataset.seconds)===range));
+      });
+      note.textContent='Lecture des mesures…';
+      var request = source.dataset.demo === 'yes' && location.protocol === 'file:' ?
+        Promise.resolve(window.homeDemo(range)) :
+        fetch('/cgi-bin/monitor.cgi?range='+range,{cache:'no-store',credentials:'same-origin'})
+          .then(function (response) { return response.json(); });
+      request.then(function (data) {
+        if (id!==serial) return;
+        if (data.error === 'login') {
+          note.textContent='Session expirée · Reconnectez-vous pour consulter les mesures.';
+          rows=[]; drawCharts(); return;
+        }
+        if (!Array.isArray(data.rows) || !(data.step>=30)) throw new Error('unavailable');
+        var now=Date.now();
+        stride=data.step;
+        rows=data.rows.map(function (r) {
+          var point={time:now-r[0]*1000};
+          ['cpu','ram','system','sda','sdb','rpm','rx','tx','rd','wr'].forEach(function (key,i) {
+            point[key]=Number.isFinite(r[i+1]) ? r[i+1]/(i>=6?1024:1) : null;
+          });
+          return point;
+        });
+        drawCharts();
+        var last=data.rows[data.rows.length-1];
+        note.textContent=!last?'Aucun relevé · Vérifiez le service monitor' :
+          (last[0]>90?'Dernier relevé il y a '+last[0]+' s · ':'')+
+          (stride===30?'Relevés toutes les 30 s':'Moyennes sur '+stride/60+' min')+' · Heure locale';
+        if (source.dataset.demo!=='yes') timer=setTimeout(fetchHistory,30000);
+      }).catch(function () {
+        if (id!==serial) return;
+        rows=[]; drawCharts();
+        note.textContent='Collecteur indisponible · Cliquez sur une période pour réessayer.';
+      });
     }
     update(true);
+    if (source) {
+      fetchHistory();
+      document.addEventListener('visibilitychange',function () {
+        if (document.hidden) { clearTimeout(timer); serial++; }
+        else fetchHistory();
+      });
+    }
     if (window.ResizeObserver) {
-      var lastWidth = thermal.clientWidth;
+      var watched = metrics || thermal;
+      var lastWidth = watched.clientWidth;
       new ResizeObserver(function () {
-        if (lastWidth !== thermal.clientWidth) { lastWidth = thermal.clientWidth; drawCharts(); }
-      }).observe(thermal);
+        if (lastWidth !== watched.clientWidth) { lastWidth = watched.clientWidth; drawCharts(); }
+      }).observe(watched);
     }
     ['systems_st','disks_st','raid_st','mounted_filesystems_st'].forEach(function (id) {
       var section = document.getElementById(id);

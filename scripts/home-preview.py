@@ -135,3 +135,45 @@ window.addEventListener('load',function(){{
 }});
 </script></body></html>"""
 Path('Alt-F-Home.html').write_text(html, encoding='utf-8')
+
+# This fixture is never included in the ZIP or on the NAS.
+fixture = """
+<div id="home-monitor" hidden data-demo="yes"></div>
+<script>
+window.homeDemo=function(range) {
+  const step=Math.ceil(range/30/480)*30, rows=[];
+  for(let age=range-step;age>=0;age-=step) {
+    const x=(range-age)/range;
+    const load=Math.exp(-Math.pow((x-.28)*15,2))*.5+Math.exp(-Math.pow((x-.7)*12,2))*.8;
+    const heat=Math.round(load*7);
+    rows.push([age, Math.round(14+load*80+4*Math.sin(x*223)),Math.round(22+load*24),
+      33+heat,34+Math.floor(heat/2),33+Math.floor(heat/3),heat>3?3900:3000,
+      2400+load*43000,850+load*22000,4500+load*61000,1300+load*35000]);
+  }
+  return {step,rows};
+};
+if(location.hash==='#test') window.addEventListener('load',async function(){
+  const buttons=document.querySelectorAll('.monitor-ranges button');
+  if(document.querySelector('[data-palette="dark"]')) document.querySelector('.home-switch').click();
+  let ok=buttons.length===5;
+  for(const b of buttons) {
+    b.click();
+    await Promise.resolve();
+    ok=ok && b.getAttribute('aria-pressed')==='true' &&
+      document.querySelectorAll('.monitor-grid .home-plot svg').length===6 &&
+      document.querySelectorAll('.monitor-grid path[stroke-width]').length===10 &&
+      document.documentElement.scrollWidth<=innerWidth;
+    const plot=document.querySelector('.monitor-grid .home-plot');
+    const box=plot.querySelector('svg').getBoundingClientRect();
+    plot.dispatchEvent(new PointerEvent('pointermove',{clientX:box.left+box.width/2}));
+    ok=ok && document.querySelectorAll('.monitor-cursor').length===6;
+    plot.dispatchEvent(new PointerEvent('pointerleave'));
+    ok=ok && !document.querySelector('.monitor-cursor');
+  }
+  document.title=ok?'MONITOR-PASS':'MONITOR-FAIL';
+});
+</script>
+"""
+preview = html.split('// Exercise the same DOM replacements')[0] + '</script></body></html>'
+preview = preview.replace('<h2 class="title">',fixture+'<h2 class="title">')
+Path('Alt-F-Supervision.html').write_text(preview, encoding='utf-8')

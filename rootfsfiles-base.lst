@@ -477,6 +477,10 @@
 ./usr/www/scripts/dull/dull.css
 ./usr/www/scripts/dull/dull.js
 ./usr/www/scripts/dull.thm
+./usr/www/scripts/home.thm
+./usr/www/scripts/home
+./usr/www/scripts/home/home.css
+./usr/www/scripts/home/home.js
 ./usr/www/services_hlp.html
 ./usr/www/settings_hlp.html
 ./usr/www/status_hlp.html

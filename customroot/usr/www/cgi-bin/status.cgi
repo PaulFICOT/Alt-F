@@ -620,6 +620,9 @@ fi
 ver="$(cat /etc/Alt-F)"
 LOCAL_STYLE='.bgl {text-align: center; font-weight: bold; width: 100px; }' 
 write_header "Alt-F $ver Status Page"
+if test -x /usr/sbin/altf-monitor && test -x /usr/www/cgi-bin/monitor.cgi; then
+	echo '<div id="home-monitor" hidden></div>'
+fi
 jscripts
 
 mktt st_tt "Checking this will refresh different sections in the page every 10 to 20 seconds.<br>

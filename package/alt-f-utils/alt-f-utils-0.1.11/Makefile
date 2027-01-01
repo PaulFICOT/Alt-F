@@ -2,13 +2,16 @@
 # rpcinfo now supplied by rpcbind
 
 ifneq ($(STRIP),true)
-	BINS = sysctrl dns323-fw dns320l-daemon
+	BINS = sysctrl dns323-fw dns320l-daemon altf-monitor
 	# unbuffer.so
 else
 	BINS = dns323-fw
 endif
 
 all: $(BINS)
+
+altf-monitor: altf-monitor.c
+	$(CC) -std=gnu99 -o $@ $< -lrt
 
 clean:
 	$(RM) $(BINS) *.o
