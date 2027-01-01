@@ -180,7 +180,7 @@ dialog.home-help::backdrop {background:#020814a6}
 .home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .home-card,fieldset {box-shadow:0 2px 5px #301c0e0d}
 .home-stat h3,.home-card small {font-weight:550}
-.home-nav a[aria-current] {color:var(--accent);box-shadow:inset 4px 0 var(--chart)}
+.home-nav a[aria-current] {color:var(--accent);font-weight:650}
 .home-nav a:hover,.home-nav summary:hover,.home-links a:hover {color:var(--accent)}
 .home-links a,button,input:not([type=image]),select,textarea {border-color:var(--control)}
 .home-nav .home-switch {color:var(--muted);border:0;font-size:13px;font-weight:400}
@@ -200,7 +200,8 @@ dialog.home-help::backdrop {background:#020814a6}
 }
 @media(max-width:600px){
  .home-nav{padding:5px;font-size:13px}
- .home-nav a,.home-nav summary,.home-nav .home-switch{padding:8px 4px}
+ .home-top .home-nav a,.home-top .home-nav summary,.home-top .home-nav .home-switch{padding:8px 4px}
+ .home-side .home-nav>a,.home-side .home-nav summary,.home-side .home-switch{padding:8px 10px}
  .home-top .home-brand{display:none}
  .home-dashboard fieldset{padding:9px}
  #systems_st .meter-text{font-size:14px}
