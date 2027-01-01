@@ -2,7 +2,7 @@
 :root {
   color-scheme:light;
   --bg:#f8f5f1; --card:#fff; --ink:#201a16; --muted:#534538;
-  --line:#cbbfb4; --accent:#963800; --soft:#ffead6;
+  --line:#b9ac9f; --accent:#963800; --soft:#ffead6;
   --danger:#b01832; --info:#803500; --ok:#006346;
   --chart:#d05200; --series:#703109; --badge:#c24b00; --control:#927962;
 }
@@ -11,7 +11,7 @@
   --bg:#030508; --card:#0c111a; --ink:#f3f7ff; --muted:#b7c8df;
   --line:#293d56; --accent:#81bcff; --soft:#102c50;
   --danger:#ff95a4; --info:#94caff; --ok:#66e3ac;
-  --chart:#409bff; --series:#b1dbff; --badge:#1263dc; --control:#52739c;
+  --chart:#409bff; --series:#b1dbff; --badge:#264e7b; --control:#52739c;
 }
 html,body {height:auto}
 body {
@@ -76,8 +76,8 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
  stroke-linecap:round;stroke-linejoin:round;flex:none
 }
 .home-brand svg,.home-card>svg,.home-links svg{padding:8px;background:var(--badge);color:white;border-radius:10px}
-.home-nav summary:after{content:"+";margin-left:auto}
-.home-nav details[open]>summary:after{content:"−"}
+.home-nav summary:after{content:"";margin-left:auto;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.home-nav details[open]>summary:after{transform:rotate(135deg)}
 .home-nav details a{font-size:13px;font-weight:400;padding:8px 12px 8px 26px}
 .home-nav a:hover,.home-nav summary:hover,.home-nav a[aria-current],.home-links a:hover{background:var(--soft)}
 .home-side .home-switch{margin-top:auto}
@@ -93,16 +93,41 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 .home-stat b{font-size:clamp(18px,2vw,26px);font-weight:650;letter-spacing:-.6px}
 .home-plot{margin-top:12px;font-size:12px}
 .home-plot svg{width:100%;display:block}
-.home-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.home-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .home-links a{padding:10px 7px;border:1px solid var(--line);font-size:13px}
-.home-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){
+ .home-nav summary:after{transition:transform .16s ease}
+ .home-links a,.home-nav a{transition:background-color .15s}
+}
+.home-links a:active{background:var(--line)}
+.home-stat{position:relative}
+.home-flag{position:absolute;right:12px;top:15px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.home-flag:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+.home-flag[data-level=ok]{color:var(--ok)}
+.home-flag[data-level=warn]{color:#955300}
+[data-palette=dark] .home-flag[data-level=warn]{color:#ffc060}
+.home-flag[data-level=critical]{color:var(--danger)}
+.home-stat[data-level=critical]{border-color:var(--danger);box-shadow:inset 0 3px var(--danger)}
+.home-legend{display:flex;flex-wrap:wrap;gap:6px 16px}
+.home-legend span{display:flex;align-items:center;gap:6px}
+.home-legend span:before{content:"";width:21px;border-top:3px solid var(--chart)}
+.home-legend span+span:before{border-top:3px dashed var(--series)}
+.home-dashboard .home-storage :is(td,th){white-space:normal;padding:7px 5px;overflow-wrap:anywhere}
+.home-dashboard .home-storage th{font-size:12px}
+.home-storage td:last-child,.home-storage th:last-child{text-align:right}
+@media(min-width:851px) and (max-width:1020px),(max-width:470px){
+ .home-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:400px){
+ .home-stat .home-flag{position:static;margin-top:4px}
+}
 .home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .home-card,fieldset {box-shadow:0 2px 5px #301c0e0d}
 .home-stat h3,.home-card small {font-weight:550}
 .home-nav a[aria-current] {color:var(--accent);box-shadow:inset 4px 0 var(--chart)}
 .home-nav a:hover,.home-nav summary:hover,.home-links a:hover {color:var(--accent)}
 .home-links a,button,input:not([type=image]),select,textarea {border-color:var(--control)}
-.home-nav .home-switch {color:var(--accent);border-color:var(--control)}
+.home-nav .home-switch {color:var(--muted);border:0;font-size:13px;font-weight:400}
 @media(max-width:850px){
  .home-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .home-card{padding:12px}

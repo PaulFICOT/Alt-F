@@ -39,7 +39,7 @@ html = f"""<!doctype html><html lang="fr" data-preview><meta charset="utf-8">
 <style>{read(assets/'dull/dull.css')}
 {read(assets/'home/home.css')}
 body.home-side {{background:var(--bg);padding:24px 3vw 24px calc(218px + 3vw)}}
-.home-nav {{position:fixed;inset:0 auto 0 0;width:218px;overflow:auto}}
+.home-side .home-nav {{position:fixed;inset:0 auto 0 0;width:218px;overflow:auto}}
 aside {{color:var(--accent);font-weight:600}}
 @media(max-width:850px) {{
  body.home-side {{padding:14px}}
@@ -51,6 +51,7 @@ aside {{color:var(--accent);font-weight:600}}
 <script>{read(assets/'home/home.js')}</script>
 <body><script>
 var menu={json.dumps(menu)};
+if (matchMedia('(max-width:850px)').matches) document.documentElement.removeAttribute('data-preview');
 menuSetup('top','yes');
 document.addEventListener('click',function(e){{
   var a=e.target.closest('a');
@@ -73,7 +74,7 @@ document.addEventListener('click',function(e){{
 <tr><td>md1</td><td>—</td><td>RAID 1</td><td>clean</td><td>OK</td></tr></table></fieldset></div>
 <div id="mounted_filesystems_st"><fieldset><legend>Mounted Filesystems</legend>
 <table><tr><th>Dev.</th><th>Capacity</th><th>Available</th></tr>
-<tr><td>/dev/md1</td><td>914,3 Gio</td><td><div class="meter-wrap"><div class="meter-text">914,2 Gio</div></div></td></tr></table></fieldset></div>
+<tr><td>/dev/md1</td><td>914,3 Gio</td><td><div class="meter-wrap"><div class="meter-value" style="background-color:#6F6;width:1%"><div class="meter-text">914,2 Gio</div></div></div></td></tr></table></fieldset></div>
 <script>
 // Exercise the same DOM replacements as status.cgi without contacting a server.
 window.addEventListener('load',function(){{
@@ -84,9 +85,23 @@ window.addEventListener('load',function(){{
     button.click();
     var changed=initialTheme!==document.documentElement.dataset.palette;
     if(document.documentElement.dataset.palette!=='light') button.click();
-    document.querySelectorAll('nav details')[2].open=true;
+    if(innerWidth>850) document.querySelectorAll('nav details')[2].open=true;
+    var volume=document.getElementById('mounted_filesystems_st'), original=volume.innerHTML;
+    var flagsOK=true;
+    ['warn','critical','unknown','ok'].forEach(function(level,index){{
+      setTimeout(function(){{
+        volume.innerHTML=original.replace('#6F6',['#FF5','#F66','#6F6','#6F6'][index])
+          .replace('914,2 Gio',index===2?'—':'914,2 Gio');
+        queueMicrotask(function(){{
+          flagsOK=flagsOK && document.querySelectorAll('.home-flag')[3].dataset.level===level;
+        }});
+      }},index*100);
+    }});
     setTimeout(function(){{
-      var passed=changed && document.querySelectorAll('.home-plot svg').length===2 &&
+      var passed=(innerWidth>850 || document.querySelector('nav').getBoundingClientRect().bottom<=section.getBoundingClientRect().top) && changed && flagsOK && document.querySelectorAll('.home-storage th').length===3 &&
+        document.querySelectorAll('.home-row .home-ok').length===4 &&
+        document.querySelector('.home-plot linearGradient') &&
+        document.querySelectorAll('.home-legend span').length===3 && document.querySelectorAll('.home-plot svg').length===2 &&
         document.querySelectorAll('.home-links a').length===6 &&
         document.querySelectorAll('.home-row').length===4 &&
         document.querySelector('.home-stat b').textContent==='33 °C' &&

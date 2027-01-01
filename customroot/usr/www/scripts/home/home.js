@@ -192,17 +192,25 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
     var indicators = ['Système','Ventilateur','Mémoire utilisée','Espace libre'].map(function (name,i) {
       var box = card(name,'home-stat');
       symbol(box,['temp','fan','mem','disk'][i]);
-      return el(box,'b','—');
+      var number = el(box,'b','—');
+      el(box,'span','—','home-flag');
+      return number;
     });
     function plot(title,caption) {
       var box = card(title,'home-wide');
-      el(box,'small',caption);
+      var legend = el(box,'small',null,'home-legend');
+      caption.forEach(function (name) { el(legend,'span',name); });
       return el(box,'div',null,'home-plot');
     }
-    var thermal = plot('Températures','Trait plein : système · Pointillés : disque le plus chaud (°C)');
-    var memory = plot('Utilisation mémoire','RAM utilisée (%)');
+    var thermal = plot('Températures',['Système (°C)','Disque le plus chaud (°C)']);
+    var memory = plot('Utilisation mémoire',['RAM utilisée (%)']);
     var storage = card('Disques et RAID','home-wide');
-    var summary = el(storage,'div');
+    var table = el(storage,'table',null,'home-storage');
+    var head = el(el(table,'thead'),'tr');
+    ['Disque / Volume','Temp. / Type','État'].forEach(function (name) {
+      el(head,'th',name).scope = 'col';
+    });
+    var summary = el(table,'tbody');
     var links = el(card('Accès rapides','home-wide'),'div',null,'home-links');
     [['disk','Disques','diskutil'],['shield','RAID','raid'],['net','Services','net_services'],
      ['users','Utilisateurs','usersgroups'],['box','Paquets','packages_ipkg'],['settings','Réglages','settings']]
@@ -225,7 +233,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       var start = history[0].time;
       var span = history[history.length-1].time-start || 1;
       var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 460 150');
+      svg.setAttribute('viewBox','0 0 460 170');
       target.appendChild(svg);
       function shape(tag,attrs) {
         var node = document.createElementNS(svg.namespaceURI,tag);
@@ -238,24 +246,70 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
         shape('path',{d:'M32 '+y+'H456',stroke:'var(--line)'});
         shape('text',{x:0,y:y+4,fill:'var(--muted)'}).textContent=limit*(4-i)/4;
       }
-      keys.forEach(function (key,index) {
-        var path = '', next = 'M';
-        history.forEach(function (point) {
-          if (!Number.isFinite(point[key])) { next='M'; return; }
-          var x = 36+414*(point.time-start)/span;
-          var y = 140-128*point[key]/limit;
-          if (key === 'ram') {
-            shape('rect',{x:x-2,y:y,width:4,height:140-y,fill:'var(--chart)',rx:1});
-          } else {
-            path += next+x+' '+y;
-            next='L';
-          }
+      // Absolute sample times remain accurate when automatic refresh is paused.
+      var ticks = span < 3000 ? 2 : 3;
+      for (var tick=0;tick<=ticks;tick++) {
+        var time = new Date(start+span*tick/ticks);
+        var label = time.toTimeString().slice(0,8);
+        if (span < 3000) label += '.'+Math.floor(time.getMilliseconds()/100);
+        shape('text',{x:36+414*tick/ticks,y:162,fill:'var(--muted)',
+          'text-anchor':tick===0?'start':tick===ticks?'end':'middle'}).textContent=label;
+      }
+      if (keys[0] === 'ram') {
+        var gradient = shape('linearGradient',{id:'home-ram',x1:0,x2:0,y1:0,y2:1});
+        [0,1].forEach(function (i) {
+          gradient.appendChild(shape('stop',{offset:i,'stop-color':'var(--chart)','stop-opacity':i?0.03:0.32}));
         });
+      }
+      keys.forEach(function (key,index) {
+        var path = '', segment = '', firstX, lastX;
+        function closeSegment() {
+          if (segment && key === 'ram') {
+            shape('path',{d:segment+'L'+lastX+' 140L'+firstX+' 140Z',fill:'url(#home-ram)'});
+          }
+          path += segment;
+          segment = '';
+        }
+        history.forEach(function (point) {
+          if (!Number.isFinite(point[key])) { closeSegment(); return; }
+          lastX = 36+414*(point.time-start)/span;
+          if (!segment) firstX = lastX;
+          segment += (segment?'L':'M')+lastX+' '+(140-128*point[key]/limit);
+        });
+        closeSegment();
         if (path) shape('path',{d:path,stroke:index?'var(--series)':'var(--chart)','stroke-dasharray':index?'5 4':'none',fill:'none','stroke-width':2});
       });
-      el(target,'small','Dernières '+Math.round(span/1000)+' s · session en cours');
+
     }
     function text(node) { return node ? node.textContent.trim() : ''; }
+    // Read native Alt-F meter colours, not the theme's display colours.
+    function flag(index,node) {
+      var badge = indicators[index].nextElementSibling;
+      var meter = node && node.closest('.meter-value');
+      var color = meter && meter.style.backgroundColor;
+      var level = 'unknown';
+      if (Number.isFinite(parseFloat(text(node)))) {
+        if (color === 'rgb(102, 255, 102)') level = 'ok';
+        if (color === 'rgb(255, 255, 85)') level = 'warn';
+        if (color === 'rgb(255, 102, 102)') level = 'critical';
+      }
+      var names = {ok:'OK',warn:'Attention',critical:'Alerte',unknown:'N/D'};
+      // Fan speed alone cannot establish fan health.
+      if (index === 1 && Number.isFinite(parseFloat(text(node)))) {
+        level = 'speed';
+        names.speed = parseFloat(text(node)) > 0 ? 'En marche' : 'À l’arrêt';
+      }
+      badge.dataset.level = badge.parentNode.dataset.level = level;
+      badge.textContent = names[level];
+      badge.title = index === 1 ? 'Vitesse mesurée' : 'Indication de la jauge Alt-F';
+    }
+    function addRow(name,detail,status,alert) {
+      var row = el(summary,'tr',null,'home-row');
+      el(row,'td',name);
+      el(row,'td',detail);
+      var ok = !alert && /^(passed|ok)$/i.test(status);
+      el(row,'td',ok?'OK':status || '—',alert?'red':ok?'home-ok':'');
+    }
     function update(sample) {
       var values = system.querySelectorAll('.meter-text');
       var temp = text(values[0]).split('/')[0];
@@ -270,27 +324,25 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       var volume = volumes.find(function (tr) { return text(tr.cells[0]).replace('/dev/','') === 'md1'; }) || volumes[0];
       indicators[3].textContent = volume ? text(volume.querySelector('.meter-text')) : '—';
       indicators[3].previousElementSibling.textContent = 'Espace libre'+(volume?' · '+text(volume.cells[0]):'');
+      [values[0],values[1],values[4],volume && volume.querySelector('.meter-text')].forEach(function (node,i) {
+        flag(i,node);
+      });
       summary.textContent = '';
       var hottest = NaN;
       document.querySelectorAll('#disks_st [id$="_health_id"]').forEach(function (cell) {
         var dev = cell.id.replace('_health_id','');
         var heat = text(document.getElementById(dev+'_temp_id')).split('/')[0];
         if (Number.isFinite(parseFloat(heat))) hottest = Math.max(hottest || 0,parseFloat(heat));
-        var row = el(summary,'div',null,'home-row');
-        el(row,'b',dev);
-        el(row,'span',heat);
-        var state = el(row,'span');
-        state.textContent = /^passed$/i.test(text(cell)) ? 'Validé' : text(cell);
-        state.className = /^passed$/i.test(text(cell)) ? 'home-ok' : cell.querySelector('.red') ? 'red' : '';
+        addRow(dev,heat,text(cell),cell.querySelector('.red') || /^failed/i.test(text(cell)));
       });
       document.querySelectorAll('#raid_st tr').forEach(function (tr) {
         if (!tr.querySelector('td') || tr.cells.length<5) return;
-        var row = el(summary,'div',null,'home-row');
-        el(row,'b',text(tr.cells[0]));
-        el(row,'span',text(tr.cells[2]));
-        el(row,'span',text(tr.cells[4]) || text(tr.cells[3]),tr.querySelector('.red')?'red':'');
+        var action = text(tr.cells[5]);
+        var state = text(tr.cells[4]) || text(tr.cells[3]);
+        if (action && action !== 'idle') state = state === 'OK' ? action : state+' · '+action;
+        addRow(text(tr.cells[0]),text(tr.cells[2]),state,tr.querySelector('.red'));
       });
-      if (!summary.children.length) el(summary,'small','Aucune donnée disponible');
+      if (!summary.children.length) el(el(summary,'tr'),'td','Aucune donnée disponible').colSpan=3;
       if (!sample) return;
       var now = Date.now();
       history.push({time:now,system:parseFloat(temp),disk:hottest,ram:parseFloat(ram)});
