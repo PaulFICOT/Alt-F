@@ -199,7 +199,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       el(box,'small',caption);
       return el(box,'div',null,'home-plot');
     }
-    var thermal = plot('Températures','Système en bleu · Disque le plus chaud en rouge (°C)');
+    var thermal = plot('Températures','Trait plein : système · Pointillés : disque le plus chaud (°C)');
     var memory = plot('Utilisation mémoire','RAM utilisée (%)');
     var storage = card('Disques et RAID','home-wide');
     var summary = el(storage,'div');
@@ -251,7 +251,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
             next='L';
           }
         });
-        if (path) shape('path',{d:path,stroke:index?'var(--danger)':'var(--chart)',fill:'none','stroke-width':2});
+        if (path) shape('path',{d:path,stroke:index?'var(--series)':'var(--chart)','stroke-dasharray':index?'5 4':'none',fill:'none','stroke-width':2});
       });
       el(target,'small','Dernières '+Math.round(span/1000)+' s · session en cours');
     }

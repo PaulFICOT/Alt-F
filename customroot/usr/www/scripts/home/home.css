@@ -1,24 +1,28 @@
 /* Alt-F Home â€” keep the native warning colours and form semantics. */
 :root {
-  --bg:#e8eef5; --card:#fff; --ink:#0b1528; --muted:#33465e;
-  --line:#afbed0; --accent:#00594f; --soft:#d5e4fa;
-  --danger:#b01832; --info:#164da8;
+  color-scheme:light;
+  --bg:#f8f5f1; --card:#fff; --ink:#201a16; --muted:#534538;
+  --line:#cbbfb4; --accent:#963800; --soft:#ffead6;
+  --danger:#b01832; --info:#803500; --ok:#006346;
+  --chart:#d05200; --series:#703109; --badge:#c24b00; --control:#927962;
 }
 :root[data-palette=dark] {
   color-scheme:dark;
-  --bg:#11141b; --card:#1c202a; --ink:#ecf4fb; --muted:#b3c5d6;
-  --line:#303744; --accent:#65e4c4; --soft:#272e3d;
-  --danger:#ff95a4; --info:#96bfff;
+  --bg:#030508; --card:#0c111a; --ink:#f3f7ff; --muted:#b7c8df;
+  --line:#293d56; --accent:#81bcff; --soft:#102c50;
+  --danger:#ff95a4; --info:#94caff; --ok:#66e3ac;
+  --chart:#409bff; --series:#b1dbff; --badge:#1263dc; --control:#52739c;
 }
 html,body {height:auto}
 body {
   margin:0; padding:clamp(12px,2vw,30px); background:var(--bg); color:var(--ink);
   font:15px/1.5 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums;
 }
-a,.green {color:var(--accent)}
+a {color:var(--accent)}
+.green,.home-dashboard .home-ok {color:var(--ok)}
 .error,.red {color:var(--danger)}
 .warn,.blue {color:var(--info)}
-:focus-visible {outline:3px solid #369afa;outline-offset:2px}
+:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 h2.title {text-align:left;letter-spacing:-.03em;font-size:clamp(22px,3vw,30px);margin:12px 0 24px}
 .title img {vertical-align:middle}
 fieldset {
@@ -54,12 +58,10 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 #systems_st .meter-wrap,#systems_st .meter-value {height:6px;border-radius:6px}
 #systems_st .meter-wrap {background:var(--line)}
 #systems_st .meter-text {top:-37px;text-align:left;color:var(--ink)!important;font-size:17px;font-weight:650;white-space:nowrap}
-#systems_st .meter-value[style*="#6F6"] {background:#19b598!important}
+#systems_st .meter-value[style*="#6F6"] {background:var(--chart)!important}
 #systems_st .meter-value[style*="#FF5"] {background:#e6a221!important}
 #network_st strong {display:inline-block;margin:4px 5px 4px 14px;color:var(--muted)}
 
-:root{--chart:#243eca}
-:root[data-palette=dark]{--chart:#8b9cff}
 .home-side{background:var(--card);padding:0}
 .home-nav,.home-board{font:14px/1.45 "Segoe UI",sans-serif}
 .home-nav{display:flex;gap:6px;padding:14px;background:var(--card);box-sizing:border-box}
@@ -73,7 +75,7 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;
  stroke-linecap:round;stroke-linejoin:round;flex:none
 }
-.home-brand svg,.home-card>svg,.home-links svg{padding:8px;background:#475cff;color:white;border-radius:10px}
+.home-brand svg,.home-card>svg,.home-links svg{padding:8px;background:var(--badge);color:white;border-radius:10px}
 .home-nav summary:after{content:"+";margin-left:auto}
 .home-nav details[open]>summary:after{content:"−"}
 .home-nav details a{font-size:13px;font-weight:400;padding:8px 12px 8px 26px}
@@ -89,44 +91,18 @@ input[type=submit]:hover,button:hover {background:var(--soft);color:var(--accent
 .home-card h3{margin:0 0 10px;font-size:17px}
 .home-stat h3,.home-card small{font-size:13px;color:var(--muted);font-weight:400;margin:8px 0 0}
 .home-stat b{font-size:clamp(18px,2vw,26px);font-weight:650;letter-spacing:-.6px}
-.home-stat:first-child>svg,.home-links a:nth-child(5) svg{background:#ff5266}
-.home-stat:nth-child(2)>svg,.home-links a:first-child svg{background:#ff824b}
-.home-stat:nth-child(3)>svg,.home-links a:nth-child(6) svg{background:#08b7af}
-.home-stat:nth-child(4)>svg,.home-links a:nth-child(3) svg{background:#218bff}
-.home-links a:nth-child(2) svg{background:#16ad82}
-.home-links a:nth-child(4) svg{background:#7960ea}
 .home-plot{margin-top:12px;font-size:12px}
 .home-plot svg{width:100%;display:block}
 .home-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
 .home-links a{padding:10px 7px;border:1px solid var(--line);font-size:13px}
 .home-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;border-top:1px solid var(--line)}
 .home-dashboard .home-refresh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-:root[data-palette=light] {color-scheme:light}
-:root[data-palette=light] .home-card,
-:root[data-palette=light] fieldset {box-shadow:0 2px 5px #13294a12}
-:root[data-palette=light] .home-stat h3,
-:root[data-palette=light] .home-card small {font-weight:550}
-:root[data-palette=light] .home-nav a[aria-current] {color:#143d88;box-shadow:inset 4px 0 #244fc4}
-:root[data-palette=light] .home-nav a:hover,
-:root[data-palette=light] .home-nav summary:hover,
-:root[data-palette=light] .home-links a:hover {color:#143d88}
-:root[data-palette=light] .home-links a,
-:root[data-palette=light] button,
-:root[data-palette=light] input:not([type=image]),
-:root[data-palette=light] select,
-:root[data-palette=light] textarea {border-color:#697d96}
-:root[data-palette=light] :focus-visible {outline-color:#173eb7}
-:root[data-palette=light] .home-stat:first-child>svg,
-:root[data-palette=light] .home-links a:nth-child(5) svg {background:#ca2541}
-:root[data-palette=light] .home-stat:nth-child(2)>svg,
-:root[data-palette=light] .home-links a:first-child svg {background:#b4490a}
-:root[data-palette=light] .home-stat:nth-child(3)>svg,
-:root[data-palette=light] .home-links a:nth-child(6) svg {background:#007774}
-:root[data-palette=light] .home-stat:nth-child(4)>svg,
-:root[data-palette=light] .home-links a:nth-child(3) svg {background:#1064c9}
-:root[data-palette=light] .home-links a:nth-child(2) svg {background:#057550}
-:root[data-palette=light] .home-links a:nth-child(4) svg {background:#6441bd}
-
+.home-card,fieldset {box-shadow:0 2px 5px #301c0e0d}
+.home-stat h3,.home-card small {font-weight:550}
+.home-nav a[aria-current] {color:var(--accent);box-shadow:inset 4px 0 var(--chart)}
+.home-nav a:hover,.home-nav summary:hover,.home-links a:hover {color:var(--accent)}
+.home-links a,button,input:not([type=image]),select,textarea {border-color:var(--control)}
+.home-nav .home-switch {color:var(--accent);border-color:var(--control)}
 @media(max-width:850px){
  .home-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .home-card{padding:12px}
