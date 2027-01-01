@@ -57,6 +57,11 @@ document.addEventListener('click',function(e){{
   var a=e.target.closest('a');
   if (!a) return;
   e.preventDefault(); e.stopPropagation();
+  if(a.classList.contains('home-brand')) {{
+    document.querySelector('aside').textContent='Aperçu hors ligne · DNS-320LW A2 · Historique simulé · Aucune action sur le NAS';
+    window.scrollTo(0,0);
+    return;
+  }}
   document.querySelector('aside').textContent='Aperçu hors ligne · '+a.textContent+' — navigation désactivée';
 }},true);
 </script>
@@ -92,7 +97,10 @@ window.addEventListener('load',function(){{
     var guideOK=guide.open && guide.querySelectorAll('details').length===8;
     guide.querySelector('.home-close').click();
     section.closest('details').open=true;
-    var flagsOK=guideOK && !guide.open;
+    var brand=document.querySelector('a.home-brand');
+    var flagsOK=guideOK && !guide.open && brand.getAttribute('href')==='/cgi-bin/status.cgi' &&
+      !brand.hasAttribute('aria-current') && brand.querySelector('svg') &&
+      (window===top || brand.target==='content');
     ['warn','critical','unknown','ok'].forEach(function(level,index){{
       setTimeout(function(){{
         volume.innerHTML=original.replace('#6F6',['#FF5','#F66','#6F6','#6F6'][index])

@@ -145,7 +145,12 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       nav.className = 'home-nav';
       nav.lang = 'fr';
       document.body.insertBefore(nav,document.body.firstChild);
-      symbol(el(nav,'b','Alt-F','home-brand'),'server');
+      var brand = el(nav,'a','Alt-F','home-brand');
+      brand.href = '/cgi-bin/status.cgi';
+      if (window !== top) brand.target = 'content';
+      brand.title = 'Retour au tableau de bord';
+      brand.setAttribute('aria-label','Alt-F · Retour au tableau de bord');
+      symbol(brand,'server');
       var list = rail ? nav : el(nav,'details');
       if (!rail) el(list,'summary','Menu');
       entries.forEach(function (item) {
@@ -165,7 +170,7 @@ paths.grid='M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z';
       };
       entries.forEach(function (item) { if (item.label === 'Logout') link(nav,item); });
       function mark(path) {
-        nav.querySelectorAll('a').forEach(function (a) {
+        nav.querySelectorAll('a:not(.home-brand)').forEach(function (a) {
           if (!a.onclick && (a.pathname === path || (root.hasAttribute('data-preview') && a.pathname.endsWith('/status.cgi')))) {
             a.setAttribute('aria-current','page');
             if (rail && a.parentNode.tagName === 'DETAILS') a.parentNode.open = true;
